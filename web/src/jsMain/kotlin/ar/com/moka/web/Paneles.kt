@@ -259,10 +259,15 @@ fun renderTac(e: EstadoPaneles, saltar: (Posicion?) -> Unit) {
 }
 
 // Copia el listado alineado (el mismo comoTexto() que muestra la GUI de
-// escritorio) al portapapeles, con alternativa para navegadores sin
-// clipboard API.
+// escritorio) al portapapeles.
 fun copiarTac(programa: ProgramaTac?) {
     val texto = programa?.comoTexto() ?: return
+    copiarTexto(texto)
+}
+
+// Copia cualquier texto al portapapeles, con alternativa para navegadores
+// sin clipboard API. La usa tambien Main.kt para el link de Compartir.
+fun copiarTexto(texto: String) {
     val nav = window.navigator.asDynamic()
     if (jsTypeOf(nav.clipboard) != "undefined" && jsTypeOf(nav.clipboard.writeText) == "function") {
         nav.clipboard.writeText(texto)

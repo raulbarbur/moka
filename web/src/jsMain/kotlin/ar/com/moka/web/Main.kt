@@ -12,6 +12,12 @@
 //  tokens, arbol, TAC y la lista de problemas; Ejecutar y Analizar vuelven
 //  a correr el pipeline y saltan a su pestaña (Consola y Arbol). Tocar un
 //  token, nodo o cuadrupla selecciona su posicion en el editor.
+//
+//  Entrega 05: resaltado de sintaxis en el editor (Resaltado.kt): el
+//  textarea queda transparente sobre un <pre> coloreado con los tokens
+//  del lexer de verdad, en cada tecla. Y boton Compartir: codifica el
+//  programa en la URL (base64url en el hash) y la copia al portapapeles;
+//  quien abre ese link ve el mismo codigo cargado.
 // ============================================================================
 package ar.com.moka.web
 
@@ -52,6 +58,7 @@ imprimir("Hola, Moka!");
 // ---------------------------------------------------------------- elementos
 private val editor = document.getElementById("editor") as HTMLTextAreaElement
 private val gutter = document.getElementById("gutter") as HTMLElement
+private val resaltadoPre = document.getElementById("resaltado") as HTMLElement
 private val problemas = document.getElementById("problemas") as HTMLElement
 private val consolaDiv = document.getElementById("consola") as HTMLElement
 private val estado = document.getElementById("estado") as HTMLElement
@@ -60,6 +67,7 @@ private val btnDetener = document.getElementById("detener") as HTMLButtonElement
 private val btnAnalizar = document.getElementById("analizar") as HTMLButtonElement
 private val btnAbrir = document.getElementById("abrir") as HTMLButtonElement
 private val btnGuardar = document.getElementById("guardar") as HTMLButtonElement
+private val btnCompartir = document.getElementById("compartir") as HTMLButtonElement
 private val btnLimpiar = document.getElementById("limpiar") as HTMLButtonElement
 private val btnMenos = document.getElementById("menos") as HTMLButtonElement
 private val btnMas = document.getElementById("mas") as HTMLButtonElement
@@ -183,6 +191,7 @@ private fun irAPosicion(pos: Posicion?) {
         .replace("px", "").toDoubleOrNull() ?: 20.0
     editor.scrollTop = ((pos.linea - 1) * altoLinea - editor.clientHeight / 3.0).coerceAtLeast(0.0)
     gutter.scrollTop = editor.scrollTop
+    Resaltado.sincronizarScroll(editor, resaltadoPre)
 }
 
 // ------------------------------------------------------------------- estado
@@ -301,6 +310,7 @@ private fun insertar(texto: String) {
 
 private fun alCambiar() {
     actualizarGutter()
+    Resaltado.resaltar(editor, resaltadoPre)
     window.localStorage.setItem(CLAVE_FUENTE, editor.value)
     temporizadorAnalisis?.let { window.clearTimeout(it) }
     temporizadorAnalisis = window.setTimeout({ analizarEnVivo() }, 600)
@@ -348,6 +358,47 @@ private fun alElegirArchivo() {
     archivoInput.value = ""
 }
 
+// --------------------------------------------------------------- compartir
+// El programa viaja en el hash de la URL (base64url del UTF-8): sin
+// servidor ni acortador, el link ES el programa. Suficiente para programas
+// de playground; uno enorme se comparte mejor con Guardar/Abrir .moka.
+private fun base64UrlDe(texto: String): String {
+    val bin: String = js("unescape(encodeURIComponent(texto))")
+    return window.btoa(bin).replace("+", "-").replace("/", "_").trimEnd('=')
+}
+
+private fun textoDeBase64Url(codigo: String): String? = try {
+    val b64 = codigo.replace("-", "+").replace("_", "/")
+    val conPad = b64 + "=".repeat((4 - b64.length % 4) % 4)
+    val bin = window.atob(conPad)
+    js("decodeURIComponent(escape(bin))") as String
+} catch (e: Throwable) {
+    null
+}
+
+private fun compartir() {
+    val codificado = base64UrlDe(editor.value)
+    window.history.replaceState(null, "", "#$codificado")
+    val url = window.location.origin + window.location.pathname + "#" + codificado
+    copiarTexto(url)
+    ponerEstado("Link copiado al portapapeles")
+}
+
+// Que fuente arranca la pagina: un link compartido (el hash) gana una sola
+// vez y se consume; si no, lo ultimo editado; si no, el programa inicial.
+private fun fuenteInicial(): String {
+    val hash = window.location.hash
+    if (hash.length > 1) {
+        val decodificado = textoDeBase64Url(hash.substring(1))
+        if (decodificado != null) {
+            window.history.replaceState(null, "", window.location.pathname + window.location.search)
+            ponerEstado("Programa cargado del link")
+            return decodificado
+        }
+    }
+    return window.localStorage.getItem(CLAVE_FUENTE) ?: PROGRAMA_INICIAL
+}
+
 // ------------------------------------------------------------------- tamaño
 private fun aplicarTamano() {
     (document.documentElement as? HTMLElement)?.style?.setProperty("--fs", "${tamano}px")
@@ -374,6 +425,7 @@ fun main() {
     btnDetener.addEventListener("click", { _ -> detener() })
     btnLimpiar.addEventListener("click", { _ -> limpiarConsola() })
     btnGuardar.addEventListener("click", { _ -> guardar() })
+    btnCompartir.addEventListener("click", { _ -> compartir() })
     btnAbrir.addEventListener("click", { _ -> archivoInput.click() })
     btnMenos.addEventListener("click", { _ -> cambiarTamano(-1) })
     btnMas.addEventListener("click", { _ -> cambiarTamano(1) })
@@ -401,7 +453,10 @@ fun main() {
     document.getElementById("copiar-tac")?.addEventListener("click", { _ -> copiarTac(paneles.tac) })
 
     editor.addEventListener("input", { _ -> alCambiar() })
-    editor.addEventListener("scroll", { _ -> gutter.scrollTop = editor.scrollTop })
+    editor.addEventListener("scroll", { _ ->
+        gutter.scrollTop = editor.scrollTop
+        Resaltado.sincronizarScroll(editor, resaltadoPre)
+    })
     editor.addEventListener("keydown", { e -> alTeclear(e as KeyboardEvent) })
 
     fun enviarEntrada() {
@@ -421,7 +476,7 @@ fun main() {
     })
 
     aplicarTamano()
-    editor.value = window.localStorage.getItem(CLAVE_FUENTE) ?: PROGRAMA_INICIAL
-    actualizarGutter()
+    editor.value = fuenteInicial()
+    alCambiar()
     analizarEnVivo()
 }
