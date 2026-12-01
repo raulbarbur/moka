@@ -110,3 +110,4 @@ class PistasTest {
         assertNull(sinPista.pista)
     }
 }
+

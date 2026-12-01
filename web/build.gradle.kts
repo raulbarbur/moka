@@ -1,4 +1,4 @@
-// Fase 0 del playground web: modulo minimo que prueba que :core corre en JS.
+// Playground web de Moka: editor + consola en el navegador, corre el core en JS.
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
 }
@@ -6,7 +6,6 @@ plugins {
 kotlin {
     js {
         browser()
-        nodejs()
         binaries.executable()
     }
 

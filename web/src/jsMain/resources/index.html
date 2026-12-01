@@ -1,4 +1,162 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><title>Moka web (fase 0)</title></head>
-<body><p>Fase 0: abrir la consola del navegador (F12) para ver la salida.</p>
-<script src="web.js"></script></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moka</title>
+<style>
+  :root {
+    --fs: 14px;
+    --fondo: #2b2b2b; --texto: #a9b7c6; --barra: #3c3f41; --borde: #1e1f20;
+    --gutter: #313335; --gutter-texto: #606366; --consola: #1e1e1e;
+    --verde: #6a8759; --rojo: #ff6b68; --amarillo: #e0b341; --seleccion: #214283;
+    --azul: #6897bb; --naranja: #cc7832; --cadena: #6a8759; --gris: #808080;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+    font-family: system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  header { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px;
+    background: var(--barra); border-bottom: 1px solid var(--borde); }
+  header .titulo { font-weight: 600; margin-right: 6px; }
+  button, select { background: #4c5052; color: var(--texto); border: 1px solid #5e6060;
+    border-radius: 3px; padding: 5px 10px; font-size: 14px; }
+  button:disabled { opacity: .4; }
+  button.ejecutar { background: #365880; border-color: #4a6f9c; }
+  #estado { margin-left: auto; font-size: 13px; opacity: .8; }
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  @media (min-width: 900px) { main { flex-direction: row; } }
+  section { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+  #izquierda { flex: 1 1 50%; }
+  #derecha { flex: 1 1 50%; border-top: 1px solid var(--borde); }
+  @media (min-width: 900px) { #derecha { border-top: 0; border-left: 1px solid var(--borde); } }
+  .mono { font-family: "DejaVu Sans Mono", "Cascadia Mono", Consolas, Menlo, monospace;
+    font-size: var(--fs); line-height: 1.45; }
+  #editorCaja { flex: 1; min-height: 0; display: flex; }
+  #gutter { width: 3.4em; padding: 8px 6px 8px 0; text-align: right; overflow: hidden;
+    background: var(--gutter); color: var(--gutter-texto); white-space: pre; user-select: none; }
+  #editor { flex: 1; min-width: 0; resize: none; border: 0; outline: 0; padding: 8px;
+    background: var(--fondo); color: var(--texto); white-space: pre; overflow: auto;
+    tab-size: 4; caret-color: #bbb; }
+  #editor::selection { background: var(--seleccion); }
+  #problemas { max-height: 28%; overflow: auto; border-top: 1px solid var(--borde);
+    background: #313335; }
+  #problemas:empty { display: none; }
+  #problemas div { padding: 4px 8px; cursor: pointer; border-bottom: 1px solid #3a3c3e; white-space: pre-wrap; }
+  #problemas .error { color: var(--rojo); }
+  #problemas .advertencia { color: var(--amarillo); }
+  #problemas .pista { color: var(--texto); opacity: .8; cursor: default; }
+
+  nav#tabs { display: flex; background: var(--barra); border-bottom: 1px solid var(--borde); overflow-x: auto; }
+  nav#tabs button { border: 0; border-radius: 0; background: transparent; padding: 8px 14px;
+    border-bottom: 2px solid transparent; white-space: nowrap; }
+  nav#tabs button.activa { border-bottom-color: #4a88c7; color: #fff; }
+  .panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .oculto { display: none !important; }
+  .barra-panel { display: flex; gap: 6px; align-items: center; padding: 4px 8px; background: #313335;
+    border-bottom: 1px solid var(--borde); font-size: 13px; flex-wrap: wrap; }
+  .barra-panel .info { opacity: .75; margin-left: auto; }
+  .barra-panel button { padding: 2px 8px; font-size: 13px; }
+  .barra-panel button.activa { background: #365880; }
+  .contenido { flex: 1; min-height: 0; overflow: auto; padding: 6px 8px; background: var(--consola); }
+  .vacio { opacity: .6; padding: 10px; white-space: pre-wrap; }
+
+  #consola { flex: 1; min-height: 0; overflow: auto; padding: 8px; background: var(--consola);
+    white-space: pre-wrap; word-break: break-word; color: #d4d4d4; }
+  #entradaBarra { display: none; gap: 6px; padding: 6px; background: var(--barra); border-top: 1px solid var(--borde); }
+  #entradaBarra input { flex: 1; min-width: 0; background: #2b2b2b; color: var(--texto);
+    border: 1px solid #5e6060; border-radius: 3px; padding: 6px; font-size: 14px; }
+
+  table.tabla { border-collapse: collapse; width: 100%; }
+  table.tabla th { text-align: left; position: sticky; top: 0; background: #313335; font-weight: 600;
+    padding: 3px 8px; }
+  table.tabla td { padding: 1px 8px; white-space: pre; }
+  table.tabla tr.fila { cursor: pointer; }
+  table.tabla tr.fila:hover td { background: #2f3b4c; }
+  table.tabla td.num { color: var(--gutter-texto); text-align: right; }
+  .c-palabra_clave { color: var(--naranja); }
+  .c-operador { color: #d4d4d4; }
+  .c-literal { color: var(--azul); }
+  .c-identificador { color: var(--texto); }
+  .c-delimitador { color: var(--gris); }
+  .c-error { color: var(--rojo); }
+  tr.inicio td { color: #fff; background: #26323f; font-weight: 600; }
+  tr.fin td { color: var(--gris); }
+
+  details { margin-left: 14px; }
+  details.raiz { margin-left: 0; }
+  summary { cursor: pointer; white-space: pre; }
+  summary:hover, .hoja:hover { background: #2f3b4c; }
+  .hoja { margin-left: 28px; white-space: pre; cursor: pointer; }
+  .nodo-error { color: var(--rojo); }
+</style>
+</head>
+<body>
+<header>
+  <span class="titulo">Moka</span>
+  <button id="ejecutar" class="ejecutar">▶ Ejecutar</button>
+  <button id="detener" disabled>■ Detener</button>
+  <button id="analizar">Analizar</button>
+  <select id="ejemplos"><option value="">Ejemplos…</option></select>
+  <button id="abrir">Abrir</button>
+  <button id="guardar">Guardar</button>
+  <button id="menos" title="Letra más chica">A-</button>
+  <button id="mas" title="Letra más grande">A+</button>
+  <span id="estado">Listo</span>
+  <input id="archivo" type="file" accept=".moka,.txt" style="display:none">
+</header>
+<main>
+  <section id="izquierda">
+    <div id="editorCaja" class="mono">
+      <div id="gutter">1</div>
+      <textarea id="editor" class="mono" wrap="off" spellcheck="false" autocapitalize="off"
+        autocomplete="off" autocorrect="off"></textarea>
+    </div>
+    <div id="problemas" class="mono"></div>
+  </section>
+  <section id="derecha">
+    <nav id="tabs">
+      <button data-tab="consola" class="activa">Consola</button>
+      <button data-tab="tokens">Tokens</button>
+      <button data-tab="arbol">Árbol</button>
+      <button data-tab="tac">TAC</button>
+    </nav>
+    <div id="p-consola" class="panel">
+      <div class="barra-panel"><button id="limpiar">Limpiar consola</button></div>
+      <div id="consola" class="mono"></div>
+      <div id="entradaBarra">
+        <input id="entrada" class="mono" type="text" placeholder="Escribí la entrada y Enter" autocomplete="off">
+        <button id="enviar">Enviar</button>
+      </div>
+    </div>
+    <div id="p-tokens" class="panel oculto">
+      <div class="barra-panel"><span id="info-tokens" class="info"></span></div>
+      <div id="c-tokens" class="contenido mono"></div>
+    </div>
+    <div id="p-arbol" class="panel oculto">
+      <div class="barra-panel">
+        <button id="vista-ast" class="activa">AST</button>
+        <button id="vista-parseo">Parseo</button>
+        <button id="expandir">Expandir todo</button>
+        <button id="contraer">Contraer</button>
+        <span id="info-arbol" class="info"></span>
+      </div>
+      <div id="c-arbol" class="contenido mono"></div>
+    </div>
+    <div id="p-tac" class="panel oculto">
+      <div class="barra-panel"><button id="copiar-tac">Copiar</button><span id="info-tac" class="info"></span></div>
+      <div id="c-tac" class="contenido mono"></div>
+    </div>
+  </section>
+</main>
+<script>
+  // El nombre del bundle depende de la version del plugin: se prueba web.js y moka-web.js.
+  (function cargar(lista) {
+    var s = document.createElement("script");
+    s.src = lista[0];
+    s.onerror = function () { if (lista.length > 1) cargar(lista.slice(1)); };
+    document.body.appendChild(s);
+  })(["web.js", "moka-web.js"]);
+</script>
+</body>
+</html>

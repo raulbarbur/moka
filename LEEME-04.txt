@@ -1,0 +1,62 @@
+Moka web 04: paneles Tokens / Arbol / TAC + publicacion en GitHub Pages
+========================================================================
+
+Que trae
+- Pestañas a la derecha: Consola, Tokens, Arbol y TAC.
+- Analisis en vivo: al dejar de tipear (~600 ms) se actualizan solos los
+  tokens, el arbol, el TAC y los problemas (sin tocar la consola).
+- Ejecutar salta a Consola; Analizar salta al Arbol.
+- Arbol con vista AST o vista de parseo, plegable; botones Expandir todo y
+  Contraer. TAC en tabla con boton Copiar. Tokens en tabla con colores.
+- Tocar un problema, token, nodo o cuadrupla selecciona su texto exacto en
+  el editor (antes solo funcionaba con problemas y por un detalle tecnico
+  del nombre de archivo no llegaba a saltar: corregido).
+- Botones A- / A+ para el tamaño de letra (se recuerda).
+- Todo listo para publicar el playground en GitHub Pages (ver abajo).
+
+Archivos: se extraen sobre la raiz del proyecto (agrega/reemplaza).
+  web/src/jsMain/kotlin/ar/com/moka/web/Main.kt       (reemplaza)
+  web/src/jsMain/kotlin/ar/com/moka/web/Paneles.kt    (nuevo)
+  web/src/jsMain/kotlin/ar/com/moka/web/VistaArbol.kt (nuevo, copia del app)
+  web/src/jsMain/resources/index.html                 (reemplaza)
+  .github/workflows/pages.yml                         (nuevo)
+  publicar-docs.ps1                                   (nuevo)
+
+Probar local
+1.  .\gradlew :web:jsBrowserDevelopmentRun
+    (abre el playground; tipear actualiza los paneles solos)
+2. Chequear que nada se rompio:
+   .\gradlew :core:jvmTest :app:desktopTest :app:compileDebugKotlinAndroid
+   .\gradlew :core:jsNodeTest
+   .\gradlew :web:jsBrowserDistribution
+3. Commit sugerido (una linea por comando):
+   git add -A
+   git commit -m "Playground web: paneles Tokens/Arbol/TAC con analisis en vivo, y publicacion en GitHub Pages"
+   git push
+
+Publicar en GitHub Pages (una sola vez) — elegir UN camino:
+
+A) Con GitHub Actions (recomendado: se republica solo en cada push)
+   1. En GitHub: Settings -> Pages -> Source = "GitHub Actions".
+   2. Listo: el workflow .github/workflows/pages.yml ya quedo en el repo.
+      En cada push a main compila el sitio y lo publica.
+   3. La primera corrida se ve en la solapa Actions; al terminar, el sitio
+      queda en https://raulbarbur.github.io/moka/
+   (Con este camino NO hace falta tocar la carpeta docs\ de apuntes.)
+
+B) Sin Actions (compilas vos y Pages sirve la carpeta docs\)
+   1. Renombrar la carpeta docs\ actual (tiene los .md):
+      git mv docs documentacion
+      git commit -m "Renombrar docs a documentacion para liberar docs/ para Pages"
+   2. Generar y copiar el sitio:
+      .\publicar-docs.ps1
+   3. Subir:
+      git add docs
+      git commit -m "Publicar playground en docs/"
+      git push
+   4. En GitHub: Settings -> Pages -> Source = "Deploy from a branch",
+      Branch = main, carpeta /docs.
+   5. El sitio queda en https://raulbarbur.github.io/moka/
+
+Nota: el playground sigue sin soporte de `usar paquetes` (como antes): es
+de un solo archivo. Los ejemplos con `usar` darian SEM-062.

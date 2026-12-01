@@ -28,6 +28,7 @@
 
 package ar.com.moka.core.tac
 
+import ar.com.moka.core.ejecucion.textoDouble
 import ar.com.moka.core.semantico.SimboloClase
 
 class ProgramaTac(
@@ -63,7 +64,7 @@ class ProgramaTac(
     // pueda leer en una sola linea.
     private fun textoDeValor(v: Valor): String = when (v) {
         is Valor.VEntero -> v.v.toString()
-        is Valor.VFlotante -> v.v.toString()
+        is Valor.VFlotante -> textoDouble(v.v)
         is Valor.VBooleano -> if (v.v) "verdadero" else "falso"
         is Valor.VCaracter -> "'" + escaparCaracter(v.v) + "'"
         is Valor.VCadena -> "\"" + escaparCadena(v.v) + "\""
@@ -129,3 +130,4 @@ class ProgramaTac(
         return sb.toString()
     }
 }
+

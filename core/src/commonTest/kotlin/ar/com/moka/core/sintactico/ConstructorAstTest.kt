@@ -104,3 +104,4 @@ class ConstructorAstTest {
         assertEquals("hola", assertIs<LitCadena>(llamada.args[0]).valor)
     }
 }
+

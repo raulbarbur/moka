@@ -597,9 +597,9 @@ class MaquinaTac(
     // el formato). Hecho a mano para no depender de formatos de plataforma
     // (regla de pureza de la sec. 4.2).
     private fun formatearFlotante(d: Double): String {
-        if (d.isNaN() || d.isInfinite()) return d.toString()
+        if (d.isNaN() || d.isInfinite()) return textoDouble(d)
         val l = d.toLong()
-        return if (l.toDouble() == d && abs(d) < 1e15) l.toString() else d.toString()
+        return if (l.toDouble() == d && abs(d) < 1e15) l.toString() else textoDouble(d)
     }
 
     // Texto de un valor tal como lo muestra `imprimir`.
@@ -673,3 +673,4 @@ class MaquinaTac(
         )
     }
 }
+

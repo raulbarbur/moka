@@ -867,3 +867,4 @@ class GeneradorTacTest {
         assertTrue(p.comoTexto().lines().any { it.contains("(llamar,") && it.contains("factorial") })
     }
 }
+
