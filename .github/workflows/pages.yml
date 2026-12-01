@@ -21,12 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
-      # El proyecto tiene un modulo Android: Gradle necesita el SDK para configurarlo.
-      - uses: android-actions/setup-android@v3
+      # El runner de ubuntu ya trae un SDK de Android instalado (ANDROID_HOME,
+      # con platform android-36 incluida), alcanza para configurar el modulo app.
+      # No se usa android-actions/setup-android: su v3 falla en los runners
+      # actuales (action de Node 20 forzada a correr en Node 24).
       - uses: gradle/actions/setup-gradle@v4
       - name: Compilar el playground
         run: |
