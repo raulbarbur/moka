@@ -81,6 +81,10 @@ class MaquinaTac(
     private val colaArgumentos = mutableListOf<Valor>()
     private var pc: Int = 0
     private var ejecutadas: Long = 0
+    // Cuadruplas desde el ultimo punto de cesion (mostrar_ventana / pausa):
+    // el limite anti-bucles cuenta SOLO esto, asi un juego con ventana
+    // abierta puede correr indefinidamente (cada cuadro cede ~16 ms).
+    private var desdeCesion: Long = 0
     private var proximoIdHeap: Int = 1
 
     // Punto de entrada: un Flow frio; cada collect corre el programa de
@@ -98,6 +102,7 @@ class MaquinaTac(
         colaArgumentos.clear()
         pc = 0
         ejecutadas = 0
+        desdeCesion = 0
         proximoIdHeap = 1
         try {
             val inicio = programa.funciones["__principal"]
@@ -124,7 +129,7 @@ class MaquinaTac(
     // corre el lazo hasta que se desapila el marco que el puso.
     private suspend fun FlowCollector<EventoEjecucion>.paso() {
         val limite = configuracion.limiteCuadruplas
-        if (limite != null && ejecutadas >= limite) {
+        if (limite != null && desdeCesion >= limite) {
             throw ErrorMoka(
                 "EJE-007",
                 "Se alcanzo el limite de $limite cuadruplas ejecutadas (¿ciclo infinito?).",
@@ -143,6 +148,7 @@ class MaquinaTac(
             ))
         }
         ejecutadas++
+        desdeCesion++
         // Cede el hilo cada tanto para que la GUI siga respondiendo
         // durante ciclos largos (sec. 4.6).
         if (ejecutadas % 1024L == 0L) yield()
@@ -609,6 +615,7 @@ class MaquinaTac(
                     "mostrar_ventana" -> {
                         emit(EventoEjecucion.CuadroVentana(fondoVentana, cuadro.toList()))
                         // Cede la corrutina ~un cuadro: la UI respira y Detener funciona.
+                        desdeCesion = 0
                         delay(16)
                     }
                 }
@@ -670,6 +677,7 @@ class MaquinaTac(
                 if (ms < 0) {
                     throw ErrorMoka("EJE-010", "pausa espera milisegundos mayores o iguales a 0, pero recibio $ms.", c.origen)
                 }
+                desdeCesion = 0
                 delay(ms.toLong())
             }
             "a_entero" -> return Valor.VEntero(aEntero(args.getOrElse(0) { Valor.VNulo }, c.origen))

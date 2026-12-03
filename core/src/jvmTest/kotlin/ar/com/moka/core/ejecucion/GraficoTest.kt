@@ -365,4 +365,35 @@ class GraficoTest {
         assertTrue(textos(fin).any { it.startsWith("Perdiste") || it.startsWith("Ganaste") }, "no termino: ${textos(fin)}")
         assertTrue(textos(cuadros.last()).none { it.startsWith("Perdiste") || it.startsWith("Ganaste") }, "Nueva no reinicio")
     }
+
+    // Fix 11: el limite anti-bucles cuenta cuadruplas desde la ultima cesion
+    // (mostrar_ventana), asi una partida larga no muere con EJE-007.
+    @Test
+    fun sesionLargaConVentanaNoTocaElLimite() {
+        val ev = ejecutar("""
+            abrir_ventana(100, 100, "juego");
+            entero cuadros = 0;
+            mientras (cuadros < 400) {
+                pincel_color("rojo");
+                rellenar_rectangulo(cuadros, 0, 10, 10);
+                cuadros = cuadros + 1;
+                mostrar_ventana();
+            }
+        """.trimIndent(), config = ConfigEjecucion(limiteCuadruplas = 500))
+        assertTrue(error(ev) == null, "No debia haber error: ${error(ev)?.diagnostico?.mensaje}")
+        val fin = ev.filterIsInstance<EventoEjecucion.Fin>().single()
+        assertTrue(fin.cuadruplasEjecutadas > 500, "La sesion debia superar el limite en total: ${fin.cuadruplasEjecutadas}")
+        assertEquals(400, ev.filterIsInstance<EventoEjecucion.CuadroVentana>().size)
+    }
+
+    @Test
+    fun bucleSinCederConVentanaSigueCortando() {
+        val ev = ejecutar("""
+            abrir_ventana(100, 100, "colgado");
+            mientras (verdadero) {
+                entero x = 1;
+            }
+        """.trimIndent(), config = ConfigEjecucion(limiteCuadruplas = 500))
+        assertEquals("EJE-007", error(ev)?.diagnostico?.codigo)
+    }
 }
