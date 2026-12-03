@@ -36,6 +36,7 @@
 package ar.com.moka.core.semantico
 
 import ar.com.moka.core.ast.*
+import ar.com.moka.core.ejecucion.FuncionesGraficas
 
 // Lo que la fase entrega al pipeline (Artefacto.Semantico de la seccion
 // 4.7): la raiz del arbol de ambitos, las dos tablas laterales, el
@@ -178,6 +179,15 @@ class AnalizadorSemantico {
         b("restaurar_color", TVacio)
         b("pausa", TVacio)
         b("titulo", TVacio)
+        // Libreria grafica (G1): firmas en ejecucion/Grafico.kt.
+        for ((nombre, firma) in FuncionesGraficas.firmas) {
+            b(nombre, when (firma.ret) {
+                FuncionesGraficas.Ret.VACIO -> TVacio
+                FuncionesGraficas.Ret.BOOLEANO -> TBooleano
+                FuncionesGraficas.Ret.ENTERO -> TEntero
+                FuncionesGraficas.Ret.CADENA -> TCadena
+            })
+        }
     }
 
     // Primer tiempo de las clases: solo el nombre. Una clase puede

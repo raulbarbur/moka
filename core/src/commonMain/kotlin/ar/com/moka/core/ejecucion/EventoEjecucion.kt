@@ -62,6 +62,19 @@ sealed class EventoEjecucion {
     // titulo("..."): titulo de la consola (la GUI lo muestra en el
     // encabezado del panel; la CLI lo manda al titulo de la terminal).
     data class TituloConsola(val titulo: String) : EventoEjecucion()
+
+    // ---------------------- ventana grafica (G1) ----------------------
+    // La libreria grafica. La maquina acumula los comandos de dibujo y
+    // los emite todos juntos cuando el programa llama a mostrar().
+
+    // abrir_ventana(ancho, alto, "titulo").
+    data class VentanaAbierta(val ancho: Int, val alto: Int, val titulo: String) : EventoEjecucion()
+
+    // mostrar(): un cuadro completo. `fondo` es 0xRRGGBB.
+    data class CuadroVentana(val fondo: Int, val comandos: List<ComandoGrafico>) : EventoEjecucion()
+
+    // cerrar_ventana().
+    object VentanaCerrada : EventoEjecucion()
 }
 
 // Vista de texto de la pila de marcos para el modo paso a paso: cada

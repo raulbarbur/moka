@@ -452,5 +452,194 @@ val LECCIONES: List<Leccion> = listOf(
             }
             """
         )
+    ),
+    Leccion(
+        id = "ventana",
+        titulo = "12. Dibujar en una ventana",
+        parrafos = listOf(
+            "Moka puede abrir una ventana y dibujar en ella. abrir_ventana(ancho, alto, \"titulo\") la crea; las medidas son píxeles y el origen (0, 0) es la esquina de arriba a la izquierda: x crece hacia la derecha e y hacia abajo.",
+            "Se dibuja en dos pasos: primero eliges con qué (pincel_color(\"rojo\"), pincel_rgb(r, g, b), pincel_grosor(3), pincel_texto(18)) y después dibujas (rellenar_rectangulo, dibujar_linea, rellenar_circulo, dibujar_texto...). Nada se ve hasta llamar a mostrar_ventana().",
+            "Una animación es un bucle: mientras (ventana_abierta()) { limpiar_ventana(); dibujar todo; mostrar_ventana(); }. Cada vuelta es un cuadro. Cuando cierras la ventana, ventana_abierta() da falso y el programa sigue después del bucle.",
+            "Los colores con nombre son los de la consola más negro; para otros usa pincel_rgb. En la lección de la app, la ventana se cierra sola después de unos cuadros para que el ejemplo termine."
+        ),
+        codigo = codigo(
+            """
+            abrir_ventana(300, 200, "Mi dibujo");
+            fondo_ventana("negro");
+            mientras (ventana_abierta()) {
+                limpiar_ventana();
+                pincel_color("rojo");
+                rellenar_rectangulo(20, 20, 100, 60);
+                pincel_color("celeste");
+                rellenar_circulo(200, 60, 30);
+                pincel_color("blanco");
+                pincel_grosor(3);
+                dibujar_linea(20, 120, 280, 120);
+                pincel_texto(18);
+                dibujar_texto(20, 140, "Hola, ventana!");
+                mostrar_ventana();
+            }
+            imprimir("Fin");
+            """
+        ),
+        salida = "Fin",
+        ejercicio = "Dibuja un círculo amarillo en el centro de la ventana de 300 x 200.",
+        solucion = codigo(
+            """
+            abrir_ventana(300, 200, "Sol");
+            fondo_ventana("negro");
+            mientras (ventana_abierta()) {
+                limpiar_ventana();
+                pincel_color("amarillo");
+                rellenar_circulo(150, 100, 40);
+                mostrar_ventana();
+            }
+            imprimir("Fin");
+            """
+        )
+    ),
+    Leccion(
+        id = "interaccion",
+        titulo = "13. Mouse, teclado y botones",
+        parrafos = listOf(
+            "El programa pregunta por la entrada en cada cuadro. mouse_x() y mouse_y() dan dónde está el puntero. mouse_clic_izquierdo() da verdadero UNA vez por clic (el clic se gasta al preguntarlo) y ultimo_clic_x() / ultimo_clic_y() dicen dónde fue. mouse_clic_derecho() es igual para el botón derecho; en el teléfono es mantener apretado.",
+            "tecla_presionada(\"izquierda\") dice si esa tecla está apretada ahora (también \"derecha\", \"arriba\", \"abajo\", \"espacio\", \"enter\", \"escape\" o una letra). tecla_escrita() devuelve lo que se tipeó desde la última vez.",
+            "dibujar_boton(\"id\", x, y, ancho, alto, \"texto\") dibuja un botón en cada cuadro y boton_clic(\"id\") dice si lo tocaron. Los botones se vuelven a dibujar cada cuadro, igual que todo lo demás.",
+            "Recuerda: y y o son palabras de Moka (los operadores lógicos), por eso las coordenadas se llaman cx y cy y no x e y."
+        ),
+        codigo = codigo(
+            """
+            abrir_ventana(300, 200, "Clics");
+            fondo_ventana("negro");
+            entero cx = 150;
+            entero cy = 100;
+            entero clics = 0;
+            mientras (ventana_abierta()) {
+                si (mouse_clic_izquierdo()) {
+                    cx = ultimo_clic_x();
+                    cy = ultimo_clic_y();
+                    clics++;
+                }
+                si (tecla_presionada("izquierda")) { cx = cx - 3; }
+                si (tecla_presionada("derecha")) { cx = cx + 3; }
+                si (boton_clic("reiniciar")) {
+                    cx = 150;
+                    cy = 100;
+                    clics = 0;
+                }
+                limpiar_ventana();
+                pincel_color("naranja");
+                rellenar_circulo(cx, cy, 15);
+                pincel_color("blanco");
+                pincel_texto(14);
+                dibujar_texto(8, 8, "Clics: " + a_cadena(clics));
+                dibujar_boton("reiniciar", 210, 8, 80, 26, "Reiniciar");
+                mostrar_ventana();
+            }
+            imprimir("Fin");
+            """
+        ),
+        salida = "Fin",
+        ejercicio = "Haz que un clic derecho ponga el círculo en el centro (150, 100).",
+        solucion = codigo(
+            """
+            abrir_ventana(300, 200, "Clics");
+            entero cx = 40;
+            entero cy = 40;
+            mientras (ventana_abierta()) {
+                si (mouse_clic_izquierdo()) {
+                    cx = ultimo_clic_x();
+                    cy = ultimo_clic_y();
+                }
+                si (mouse_clic_derecho()) {
+                    cx = 150;
+                    cy = 100;
+                }
+                limpiar_ventana();
+                pincel_color("azul");
+                rellenar_circulo(cx, cy, 15);
+                mostrar_ventana();
+            }
+            imprimir("Fin");
+            """
+        )
+    ),
+    Leccion(
+        id = "proyecto-grafico",
+        titulo = "14. Proyecto: tablero con clics",
+        parrafos = listOf(
+            "Un tablero de 4 x 4 casillas que se encienden y apagan con un clic. Junta lo aprendido: un arreglo guarda el estado de cada casilla, y del clic se calcula la casilla con una división: columna = (x - margen) / lado.",
+            "Es el mismo truco del Buscaminas gráfico. En Archivo > Ejemplos tienes grafico-buscaminas con el juego completo: clic izquierdo descubre, clic derecho pone bandera (en el teléfono, mantener apretado)."
+        ),
+        codigo = codigo(
+            """
+            constante entero LADO = 4;
+            constante entero CELDA = 60;
+            constante entero MARGEN = 20;
+
+            abrir_ventana(MARGEN * 2 + LADO * CELDA, MARGEN * 2 + LADO * CELDA, "Tablero");
+            fondo_ventana("negro");
+            entero[] prendida = nuevo entero[16];
+
+            mientras (ventana_abierta()) {
+                si (mouse_clic_izquierdo()) {
+                    entero c = (ultimo_clic_x() - MARGEN) / CELDA;
+                    entero f = (ultimo_clic_y() - MARGEN) / CELDA;
+                    si (ultimo_clic_x() >= MARGEN y ultimo_clic_y() >= MARGEN y c < LADO y f < LADO) {
+                        prendida[f * LADO + c] = 1 - prendida[f * LADO + c];
+                    }
+                }
+                limpiar_ventana();
+                para (entero f = 0; f < LADO; f++) {
+                    para (entero c = 0; c < LADO; c++) {
+                        si (prendida[f * LADO + c] == 1) {
+                            pincel_color("amarillo");
+                        } sino {
+                            pincel_color("gris");
+                        }
+                        rellenar_rectangulo(MARGEN + c * CELDA, MARGEN + f * CELDA, CELDA - 4, CELDA - 4);
+                    }
+                }
+                mostrar_ventana();
+            }
+            imprimir("Fin");
+            """
+        ),
+        salida = "Fin",
+        ejercicio = "Cambia el tablero a 6 x 6 casillas de 40 píxeles.",
+        solucion = codigo(
+            """
+            constante entero LADO = 6;
+            constante entero CELDA = 40;
+            constante entero MARGEN = 20;
+
+            abrir_ventana(MARGEN * 2 + LADO * CELDA, MARGEN * 2 + LADO * CELDA, "Tablero");
+            entero[] prendida = nuevo entero[36];
+
+            mientras (ventana_abierta()) {
+                si (mouse_clic_izquierdo()) {
+                    entero c = (ultimo_clic_x() - MARGEN) / CELDA;
+                    entero f = (ultimo_clic_y() - MARGEN) / CELDA;
+                    si (ultimo_clic_x() >= MARGEN y ultimo_clic_y() >= MARGEN y c < LADO y f < LADO) {
+                        prendida[f * LADO + c] = 1 - prendida[f * LADO + c];
+                    }
+                }
+                limpiar_ventana();
+                para (entero f = 0; f < LADO; f++) {
+                    para (entero c = 0; c < LADO; c++) {
+                        si (prendida[f * LADO + c] == 1) {
+                            pincel_color("amarillo");
+                        } sino {
+                            pincel_color("gris");
+                        }
+                        rellenar_rectangulo(MARGEN + c * CELDA, MARGEN + f * CELDA, CELDA - 4, CELDA - 4);
+                    }
+                }
+                mostrar_ventana();
+            }
+            imprimir("Fin");
+            """
+        )
     )
+
 )

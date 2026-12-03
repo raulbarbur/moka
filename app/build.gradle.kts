@@ -45,8 +45,8 @@ android {
         applicationId = "ar.com.moka.app"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.1"
     }
 
     buildTypes {
@@ -64,7 +64,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Moka"
-            packageVersion = "1.0.0"
+            packageVersion = "1.1.0"
             windows { iconFile.set(project.file("icons/moka.ico")) }
             linux { iconFile.set(project.file("icons/moka.png")) }
             macOS { iconFile.set(project.file("icons/moka.icns")) }

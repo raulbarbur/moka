@@ -50,7 +50,13 @@ object Pistas {
         "EJE-004" to "La variable vale nulo: inicializala con nuevo NombreDeLaClase(...) antes de usarla.",
         "EJE-005" to "El texto no tiene el formato pedido: un entero se escribe sin puntos ni letras (42), un flotante con punto (4.2).",
         "EJE-009" to "El color se escribe entre comillas y con uno de los nombres de la lista, por ejemplo color(\"verde\").",
-        "EJE-010" to "pausa espera milisegundos: pausa(500) espera medio segundo."
+        "EJE-010" to "pausa espera milisegundos: pausa(500) espera medio segundo.",
+        "EJE-011" to "Lo primero de un programa grafico es abrir_ventana(400, 300, \"mi ventana\"); despues van las figuras y mostrar_ventana().",
+        "EJE-012" to "Las figuras se acumulan hasta que llamas a limpiar_ventana(). En un bucle de animacion, limpiala al principio de cada cuadro.",
+        "EJE-013" to "La ventana puede medir entre 50 y 2000 pixeles de cada lado: abrir_ventana(400, 300, \"titulo\").",
+        "EJE-014" to "Cada componente de pincel_rgb va de 0 a 255: pincel_rgb(255, 128, 0) es naranja.",
+        "SEM-070" to "Las funciones graficas usan enteros para las posiciones y medidas; si tenes un flotante, converti con a_entero(...).",
+        "SEM-071" to "Los colores se escriben entre comillas: pincel_color(\"rojo\"). Para otros colores usa pincel_rgb(r, g, b)."
     )
 
     // ------------------------- SIN-001 por patron -------------------------

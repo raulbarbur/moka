@@ -1,0 +1,60 @@
+// Graficos 4: mouse, teclado y botones.
+//   clic izquierdo : pone un punto verde      clic derecho : pone un punto rojo
+//   (en el telefono: tocar = verde, mantener apretado = rojo)
+//   flechas        : mueven el cuadrado azul  boton Borrar : limpia los puntos
+// El mouse se consulta con mouse_x() y mouse_y(); cada clic se "gasta" al
+// preguntarlo: mouse_clic_izquierdo() da verdadero una sola vez por clic.
+constante entero ANCHO = 420;
+constante entero ALTO = 300;
+
+abrir_ventana(ANCHO, ALTO, "Mouse y teclado");
+fondo_ventana("negro");
+
+entero[] puntosX = nuevo entero[200];
+entero[] puntosY = nuevo entero[200];
+entero[] puntosC = nuevo entero[200];   // 1 verde, 2 rojo
+entero cuantos = 0;
+entero cx = 200;
+entero cy = 150;
+
+mientras (ventana_abierta()) {
+    si (boton_clic("borrar")) {
+        cuantos = 0;
+    }
+    si (mouse_clic_izquierdo() y cuantos < 200) {
+        puntosX[cuantos] = ultimo_clic_x();
+        puntosY[cuantos] = ultimo_clic_y();
+        puntosC[cuantos] = 1;
+        cuantos++;
+    }
+    si (mouse_clic_derecho() y cuantos < 200) {
+        puntosX[cuantos] = ultimo_clic_x();
+        puntosY[cuantos] = ultimo_clic_y();
+        puntosC[cuantos] = 2;
+        cuantos++;
+    }
+    si (tecla_presionada("izquierda")) { cx = cx - 4; }
+    si (tecla_presionada("derecha")) { cx = cx + 4; }
+    si (tecla_presionada("arriba")) { cy = cy - 4; }
+    si (tecla_presionada("abajo")) { cy = cy + 4; }
+
+    limpiar_ventana();
+    para (entero i = 0; i < cuantos; i++) {
+        si (puntosC[i] == 1) {
+            pincel_color("verde");
+        } sino {
+            pincel_color("rojo");
+        }
+        rellenar_circulo(puntosX[i], puntosY[i], 8);
+    }
+    pincel_color("azul");
+    rellenar_rectangulo(cx - 10, cy - 10, 20, 20);
+    pincel_color("gris");
+    dibujar_circulo(mouse_x(), mouse_y(), 12);
+    pincel_color("blanco");
+    pincel_texto(14);
+    dibujar_texto(8, 8, "mouse: " + a_cadena(mouse_x()) + ", " + a_cadena(mouse_y()) + "   puntos: " + a_cadena(cuantos));
+    dibujar_boton("borrar", ANCHO - 88, 4, 80, 26, "Borrar");
+    mostrar_ventana();
+}
+cerrar_ventana();

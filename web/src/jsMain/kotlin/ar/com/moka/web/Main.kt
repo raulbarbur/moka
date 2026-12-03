@@ -82,6 +82,7 @@ private var corrida = 0
 private var trabajo: Job? = null
 private var entradaPendiente: CompletableDeferred<String?>? = null
 private var colorActual: String? = null
+private val entradaVentana = ar.com.moka.core.ejecucion.EntradaVentana().also { VentanaWeb.conectar(it) }
 private var ejecutando = false
 private var temporizadorAnalisis: Int? = null
 private var tamano = window.localStorage.getItem(CLAVE_TAMANO)?.toIntOrNull() ?: 14
@@ -143,7 +144,7 @@ private fun mostrarTab(nombre: String) {
         val b = n as HTMLElement
         b.classList.toggle("activa", b.asDynamic().dataset.tab == nombre)
     }
-    listOf("consola", "tokens", "arbol", "tac").forEach { t ->
+    listOf("consola", "ventana", "tokens", "arbol", "tac").forEach { t ->
         document.getElementById("p-$t")?.classList?.toggle("oculto", t != nombre)
     }
 }
@@ -241,13 +242,15 @@ private fun correr(modo: Modo) {
     paneles.limpiar()
     redibujarPaneles()
     colorActual = null
+    entradaVentana.cerrada = false
+    VentanaWeb.reiniciar()
     val fuente = editor.value
     mostrarTab(if (modo == Modo.EJECUTAR) "consola" else "arbol")
     ponerEjecutando(true)
     trabajo = scope.launch {
         var exito = false
         try {
-            val moka = Moka()
+            val moka = Moka(ar.com.moka.core.pipeline.Configuracion(ventana = entradaVentana))
             moka.procesar(fuente, ConsolaWeb, modo).collect { ev ->
                 when (ev) {
                     is EventoPipeline.FaseCompletada -> {
@@ -270,6 +273,9 @@ private fun correr(modo: Modo) {
                         EventoEjecucion.LimpiarConsola -> limpiarConsola()
                         is EventoEjecucion.ColorConsola -> colorActual = e.color
                         is EventoEjecucion.TituloConsola -> document.title = "Moka - ${e.titulo}"
+                        is EventoEjecucion.VentanaAbierta -> { VentanaWeb.abrir(e.ancho, e.alto, e.titulo); mostrarTab("ventana") }
+                        is EventoEjecucion.CuadroVentana -> VentanaWeb.cuadro(e.fondo, e.comandos)
+                        EventoEjecucion.VentanaCerrada -> {}
                         else -> {}
                     }
                     is EventoPipeline.Terminado -> exito = ev.exito
@@ -440,6 +446,7 @@ fun main() {
         val b = n as HTMLElement
         b.addEventListener("click", { _ -> mostrarTab(b.asDynamic().dataset.tab as String) })
     }
+    document.getElementById("cerrar-ventana")?.addEventListener("click", { _ -> entradaVentana.cerrada = true; VentanaWeb.cerrar() })
     document.getElementById("vista-ast")?.addEventListener("click", { _ ->
         paneles.vistaAst = true
         renderArbol(paneles, ::irAPosicion)

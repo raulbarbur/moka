@@ -7,9 +7,12 @@
 <style>
   :root {
     --fs: 14px;
-    --fondo: #2b2b2b; --texto: #a9b7c6; --barra: #3c3f41; --borde: #1e1f20;
-    --gutter: #313335; --gutter-texto: #606366; --consola: #1e1e1e;
-    --verde: #6a8759; --rojo: #ff6b68; --amarillo: #e0b341; --seleccion: #214283;
+    /* Paleta sobria con mas contraste (texto ~12:1 sobre el fondo). */
+    --fondo: #1b1c1f; --texto: #d7dae0; --barra: #25272b; --borde: #3d4047;
+    --panel: #202226; --boton: #30343a; --boton-borde: #4a4f58; --boton-hover: #3b4048;
+    --acento: #4f9cf5; --texto-suave: #9aa1ad;
+    --gutter: #1f2024; --gutter-texto: #7b818c; --consola: #16171a;
+    --verde: #6a8759; --rojo: #ff6b68; --amarillo: #e0b341; --seleccion: #2d4f85;
     --azul: #6897bb; --naranja: #cc7832; --cadena: #6a8759; --gris: #808080;
   }
   * { box-sizing: border-box; }
@@ -19,10 +22,13 @@
   header { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px;
     background: var(--barra); border-bottom: 1px solid var(--borde); }
   header .titulo { font-weight: 600; margin-right: 6px; }
-  button, select { background: #4c5052; color: var(--texto); border: 1px solid #5e6060;
-    border-radius: 3px; padding: 5px 10px; font-size: 14px; }
-  button:disabled { opacity: .4; }
-  button.ejecutar { background: #365880; border-color: #4a6f9c; }
+  button, select { background: var(--boton); color: var(--texto); border: 1px solid var(--boton-borde);
+    border-radius: 5px; padding: 5px 11px; font-size: 14px; cursor: pointer; }
+  button:hover:not(:disabled), select:hover { background: var(--boton-hover); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+  button:disabled { opacity: .4; cursor: default; }
+  button.ejecutar { background: #2f6db5; border-color: #4f9cf5; color: #fff; font-weight: 600; }
+  button.ejecutar:hover:not(:disabled) { background: #3a7bc6; }
   #estado { margin-left: auto; font-size: 13px; opacity: .8; }
   main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   @media (min-width: 900px) { main { flex-direction: row; } }
@@ -44,28 +50,32 @@
   #resaltado::-webkit-scrollbar { display: none; }
   #editor { position: relative; width: 100%; height: 100%; resize: none; border: 0;
     outline: 0; padding: 8px; background: transparent; color: transparent;
-    white-space: pre; overflow: auto; tab-size: 4; caret-color: #bbb; }
+    white-space: pre; overflow: auto; tab-size: 4; caret-color: #e6e8ec; }
   #editor::selection { background: var(--seleccion); }
   .c-comentario { color: var(--gris); font-style: italic; }
   #problemas { max-height: 28%; overflow: auto; border-top: 1px solid var(--borde);
-    background: #313335; }
+    background: var(--panel); }
   #problemas:empty { display: none; }
-  #problemas div { padding: 4px 8px; cursor: pointer; border-bottom: 1px solid #3a3c3e; white-space: pre-wrap; }
+  #problemas div { padding: 4px 8px; cursor: pointer; border-bottom: 1px solid var(--borde); white-space: pre-wrap; }
   #problemas .error { color: var(--rojo); }
   #problemas .advertencia { color: var(--amarillo); }
   #problemas .pista { color: var(--texto); opacity: .8; cursor: default; }
 
+  #c-ventana { overflow: auto; padding: 8px; }
+  #lienzo { max-width: 100%; height: auto; border: 1px solid var(--borde); touch-action: none; }
+  .vacia { opacity: .6; margin: 4px; }
   nav#tabs { display: flex; background: var(--barra); border-bottom: 1px solid var(--borde); overflow-x: auto; }
-  nav#tabs button { border: 0; border-radius: 0; background: transparent; padding: 8px 14px;
+  nav#tabs button { border: 0; border-radius: 0; background: transparent; color: var(--texto-suave); padding: 9px 14px;
     border-bottom: 2px solid transparent; white-space: nowrap; }
-  nav#tabs button.activa { border-bottom-color: #4a88c7; color: #fff; }
+  nav#tabs button:hover:not(.activa) { background: var(--boton); color: var(--texto); }
+  nav#tabs button.activa { border-bottom-color: var(--acento); color: #fff; }
   .panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .oculto { display: none !important; }
-  .barra-panel { display: flex; gap: 6px; align-items: center; padding: 4px 8px; background: #313335;
+  .barra-panel { display: flex; gap: 6px; align-items: center; padding: 4px 8px; background: var(--panel);
     border-bottom: 1px solid var(--borde); font-size: 13px; flex-wrap: wrap; }
   .barra-panel .info { opacity: .75; margin-left: auto; }
   .barra-panel button { padding: 2px 8px; font-size: 13px; }
-  .barra-panel button.activa { background: #365880; }
+  .barra-panel button.activa { background: #2f6db5; border-color: var(--acento); color: #fff; }
   .contenido { flex: 1; min-height: 0; overflow: auto; padding: 6px 8px; background: var(--consola); }
   .vacio { opacity: .6; padding: 10px; white-space: pre-wrap; }
 
@@ -76,7 +86,7 @@
     border: 1px solid #5e6060; border-radius: 3px; padding: 6px; font-size: 14px; }
 
   table.tabla { border-collapse: collapse; width: 100%; }
-  table.tabla th { text-align: left; position: sticky; top: 0; background: #313335; font-weight: 600;
+  table.tabla th { text-align: left; position: sticky; top: 0; background: var(--panel); font-weight: 600;
     padding: 3px 8px; }
   table.tabla td { padding: 1px 8px; white-space: pre; }
   table.tabla tr.fila { cursor: pointer; }
@@ -129,6 +139,7 @@
   <section id="derecha">
     <nav id="tabs">
       <button data-tab="consola" class="activa">Consola</button>
+      <button data-tab="ventana">Ventana</button>
       <button data-tab="tokens">Tokens</button>
       <button data-tab="arbol">Árbol</button>
       <button data-tab="tac">TAC</button>
@@ -139,6 +150,13 @@
       <div id="entradaBarra">
         <input id="entrada" class="mono" type="text" placeholder="Escribí la entrada y Enter" autocomplete="off">
         <button id="enviar">Enviar</button>
+      </div>
+    </div>
+    <div id="p-ventana" class="panel oculto">
+      <div class="barra-panel"><button id="cerrar-ventana">Cerrar ventana</button><span id="info-ventana" class="info"></span></div>
+      <div id="c-ventana" class="contenido">
+        <p id="ventana-vacia" class="vacia">Sin ventana. El programa la abre con abrir_ventana(ancho, alto, "titulo").</p>
+        <canvas id="lienzo" style="display:none"></canvas>
       </div>
     </div>
     <div id="p-tokens" class="panel oculto">

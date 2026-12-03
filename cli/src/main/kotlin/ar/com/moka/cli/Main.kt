@@ -71,7 +71,8 @@ fun main(args: Array<String>) {
         var ok = true
         // P4: el nombre del archivo viaja a las posiciones, asi con
         // paquetes cada error dice de que archivo salio.
-        Moka(Configuracion(proveedorPaquetes = proveedor, archivoPrincipal = archivo.name)).procesar(fuente, ConsolaCli(), modo).collect { evento ->
+        val ventanaCli = ar.com.moka.core.ejecucion.EntradaVentana()
+        Moka(Configuracion(proveedorPaquetes = proveedor, archivoPrincipal = archivo.name, ventana = ventanaCli)).procesar(fuente, ConsolaCli(), modo).collect { evento ->
             when (evento) {
                 is EventoPipeline.FaseCompletada ->
                     evento.diagnosticos.forEach { System.err.println(formatear(it)) }
@@ -89,6 +90,12 @@ fun main(args: Array<String>) {
                     is EventoEjecucion.ColorConsola ->
                         print(ev.color?.let { "\u001B[${ansiDe(it)}m" } ?: "\u001B[0m")
                     is EventoEjecucion.TituloConsola -> print("\u001B]0;${ev.titulo}\u0007")
+                    // La CLI no tiene ventana grafica: se avisa y la ventana
+                    // queda cerrada, asi un bucle con ventana_abierta() termina.
+                    is EventoEjecucion.VentanaAbierta -> {
+                        System.err.println("[aviso] la CLI no dibuja ventanas; usa la app o el playground web para ver los graficos.")
+                        ventanaCli.cerrada = true
+                    }
                     else -> {} // PidiendoEntrada y Fin no necesitan salida en la CLI
                 }
                 is EventoPipeline.Terminado -> ok = evento.exito

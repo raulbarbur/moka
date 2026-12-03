@@ -308,7 +308,7 @@ fun ArchivoTaller(
         AlertDialog(
             onDismissRequest = { acercaDe = false },
             title = { Text("Moka") },
-            text = { Text("Interprete didactico del lenguaje Moka: escribe un programa, ejecutalo y mira cada fase del compilador (tokens, arbol, semantica, TAC y ejecucion).") },
+            text = { Text("Moka 1.1. Interprete didactico del lenguaje Moka, ahora con ventanas graficas, mouse y teclado: escribe un programa, ejecutalo y mira cada fase del compilador (tokens, arbol, semantica, TAC y ejecucion).") },
             confirmButton = { TextButton(onClick = { acercaDe = false }) { Text("Cerrar") } }
         )
     }

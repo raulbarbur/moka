@@ -17,13 +17,14 @@ ni se versiona.
 ## Documentacion
 
 - `docs/LENGUAJE.md`: referencia completa del lenguaje Moka.
+- `docs/GRAFICOS.md`: ventanas, dibujo, mouse, teclado y botones (1.1).
 - `docs/APLICACION.md`: guia de la app (taller, fases, tutoriales) y de la CLI.
 - `docs/DISTRIBUCION.md`: como generar el instalador de Windows y el APK firmado.
 - `docs/ROADMAP.md`: estado de cada parte (implementado, pendiente de comprobar, futuro).
 
 ## Estado
 
-Version 1.0. El interprete y la app funcionan y estan en uso; el
+Version 1.1 (agrega la biblioteca grafica: `docs/GRAFICOS.md`). El interprete y la app funcionan y estan en uso; el
 instalador de Windows (MSI), la carpeta ejecutable de escritorio y el
 APK firmado se generaron y probaron. Lo que queda pendiente y lo que
 queda para versiones futuras

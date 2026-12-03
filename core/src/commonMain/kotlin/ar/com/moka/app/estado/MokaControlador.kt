@@ -3,6 +3,7 @@ package ar.com.moka.app.estado
 
 import ar.com.moka.core.ast.Posicion
 import ar.com.moka.core.ejecucion.EventoEjecucion
+import ar.com.moka.core.ejecucion.EntradaVentana
 import ar.com.moka.core.pipeline.Configuracion
 import ar.com.moka.core.pipeline.EventoPipeline
 import ar.com.moka.core.pipeline.Fase
@@ -45,7 +46,9 @@ class MokaControlador(
     // Moka 2 (P3): quien encuentra los paquetes de los `usar`. La app
     // pasa el proveedor de su EstadoProyecto; sin el, `usar` da SEM-062.
     proveedorPaquetes: ProveedorPaquetes? = null,
-    private val moka: Moka = Moka(Configuracion(limiteCuadruplas = 10_000_000, proveedorPaquetes = proveedorPaquetes)),
+    // G1: el usuario cierra la ventana grafica por aca (ver cerrarVentana).
+    private val entradaVentana: EntradaVentana = EntradaVentana(),
+    private val moka: Moka = Moka(Configuracion(limiteCuadruplas = 10_000_000, proveedorPaquetes = proveedorPaquetes, ventana = entradaVentana)),
     // Inyectable para tests. Las acciones publicas se llaman desde la UI.
     private val ui: CoroutineDispatcher = Dispatchers.Main.immediate
 ) {
@@ -165,6 +168,17 @@ class MokaControlador(
         _estado.value = _estado.value.copy(pidiendoEntrada = false)
         _control.value = _control.value.copy(situacion = SituacionEjecucion.CORRIENDO)
         corrida.consola.entregar(linea)
+    }
+
+    // El usuario cerro la ventana grafica: ventana_abierta() pasa a dar
+    // falso y el programa termina su bucle cuando quiera.
+    // G2: el frente de la ventana escribe aca el mouse y el teclado.
+    val entrada: EntradaVentana get() = entradaVentana
+
+    fun cerrarVentana() {
+        entradaVentana.cerrada = true
+        val v = _estado.value.ventana ?: return
+        _estado.value = _estado.value.copy(ventana = v.copy(abierta = false))
     }
 
     fun seleccionar(pos: Posicion?) {

@@ -35,6 +35,8 @@ package ar.com.moka.core.semantico
 
 import ar.com.moka.core.ast.*
 import ar.com.moka.core.ejecucion.ColoresConsola
+import ar.com.moka.core.ejecucion.ColoresGrafico
+import ar.com.moka.core.ejecucion.FuncionesGraficas
 
 // Texto corto de una expresion, para chequeos y mensajes: "i < 10",
 // "nuevo Alumno(\"Ana\")". No es el fuente exacto: es una descripcion
@@ -646,6 +648,25 @@ internal class Tipificador(private val a: AnalizadorSemantico) {
                 a.registrarChequeo(e.args[0].pos, textoDe(e.args[0]), "pausa: entero (milisegundos) -> vacio", TEntero, t, ok)
                 if (!ok) {
                     a.diag.error("SEM-060", "'pausa' espera un entero de milisegundos (por ejemplo pausa(500)), pero recibio ${t.descripcion}.", e.args[0].pos)
+                }
+            }
+            in FuncionesGraficas.firmas -> {
+                val firma = FuncionesGraficas.firmas.getValue(f.nombre)
+                if (!cantidad(firma.params.length)) return
+                for (i in firma.params.indices) {
+                    val arg = e.args[i]
+                    val t = tiparValor(arg, amb)
+                    val esperado: Tipo = if (firma.params[i] == 'n') TEntero else TCadena
+                    val ok = (esperado is TEntero && t is TEntero) || (esperado is TCadena && t is TCadena) || t is TError
+                    a.registrarChequeo(arg.pos, textoDe(arg), "${f.nombre}: argumento ${i + 1} ${esperado.descripcion}", esperado, t, ok)
+                    if (!ok) {
+                        a.diag.error("SEM-070", "El argumento ${i + 1} de '${f.nombre}' debe ser ${esperado.descripcion}, pero es ${t.descripcion}.", arg.pos)
+                    } else if (FuncionesGraficas.argumentoColor[f.nombre] == i) {
+                        val lit = arg as? LitCadena
+                        if (lit != null && ColoresGrafico.normalizar(lit.valor) == null) {
+                            a.diag.error("SEM-071", "Color desconocido: \"${lit.valor}\". Los colores son: ${ColoresGrafico.lista}.", lit.pos)
+                        }
+                    }
                 }
             }
             "longitud" -> {

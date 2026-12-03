@@ -60,7 +60,8 @@ class Moka(private val configuracion: Configuracion = Configuracion()) {
                 val config = ConfigEjecucion(
                     profundidadMaxima = configuracion.profundidadMaxima,
                     limiteCuadruplas = configuracion.limiteCuadruplas,
-                    pasoAPaso = modo == Modo.PASO_A_PASO
+                    pasoAPaso = modo == Modo.PASO_A_PASO,
+                    ventana = configuracion.ventana
                 )
                 MaquinaTac(parcial.tac, consola, config).ejecutar().collect { ev ->
                     emit(DeEjecucion(ev))

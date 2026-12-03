@@ -42,8 +42,8 @@ import androidx.compose.ui.graphics.Color
 // que leerse bien en ambos roles.
 private val CLARO_AZUL = Color(0xFF4B5563)      // acento sobrio (gris pizarra)
 private val CLARO_FONDO = Color(0xFFFFFFFF)
-private val CLARO_PANEL = Color(0xFFF7F8FA)   // fondo de paneles IntelliJ
-private val CLARO_TEXTO = Color(0xFF1D1D1D)
+private val CLARO_PANEL = Color(0xFFF1F3F6)   // fondo de paneles IntelliJ
+private val CLARO_TEXTO = Color(0xFF141414)
 private val CLARO_ERROR = Color(0xFFC7222D)
 private val CLARO_OK = Color(0xFFDCE8DC)      // chip completada: verde muy sutil
 private val CLARO_CORRIENDO = Color(0xFFDFE1E5)
@@ -53,15 +53,15 @@ private val CLARO_ERROR_FONDO = Color(0xFFF7D8DB)
 // Mas oscuro que el Darcula clasico: #1E1F22 es el fondo del editor y
 // de la terminal en el Android Studio actual, #242528 el de los paneles
 // laterales (Project, Device Manager) y #393B40 las lineas divisorias.
-private val OSCURO_AZUL = Color(0xFF9AA0A6)   // acento sobrio (gris claro)
+private val OSCURO_AZUL = Color(0xFFB4BAC4)   // acento sobrio (gris claro)
 private val OSCURO_FONDO = Color(0xFF1E1F22)
-private val OSCURO_PANEL = Color(0xFF242528)
-private val OSCURO_TEXTO = Color(0xFFBCBEC4)
+private val OSCURO_PANEL = Color(0xFF26282C)
+private val OSCURO_TEXTO = Color(0xFFD7DAE0)
 private val OSCURO_ERROR = Color(0xFFE55765)
 private val OSCURO_OK = Color(0xFF39503A)     // verde apagado
 private val OSCURO_CORRIENDO = Color(0xFF2B2D30)
 private val OSCURO_ERROR_FONDO = Color(0xFF5C3238)
-private val OSCURO_LINEA = Color(0xFF393B40)  // divisores y bordes finos
+private val OSCURO_LINEA = Color(0xFF4A4E57)  // divisores y bordes finos
 
 fun esquemaClaroMoka(): ColorScheme = lightColorScheme(
     primary = CLARO_AZUL,
@@ -81,7 +81,8 @@ fun esquemaClaroMoka(): ColorScheme = lightColorScheme(
     onSurface = CLARO_TEXTO,
     surfaceVariant = CLARO_PANEL,
     onSurfaceVariant = CLARO_TEXTO,
-    outline = Color(0xFF6E6E6E)
+    outline = Color(0xFF5F6368),
+    outlineVariant = Color(0xFFC4C8CF)
 )
 
 fun esquemaOscuroMoka(): ColorScheme = darkColorScheme(
@@ -100,7 +101,7 @@ fun esquemaOscuroMoka(): ColorScheme = darkColorScheme(
     onSurface = OSCURO_TEXTO,
     surfaceVariant = OSCURO_PANEL,
     onSurfaceVariant = OSCURO_TEXTO,
-    outline = Color(0xFF8C8C8C),
+    outline = Color(0xFF9AA1AD),
     // Las lineas finas (divisores arrastrables entre secciones) usan
     // outlineVariant: con el gris New UI quedan visibles pero sutiles.
     outlineVariant = OSCURO_LINEA
@@ -113,7 +114,9 @@ data class ColoresEditorMoka(
     val delimitador: Color,
     val error: Color,
     val advertencia: Color,
-    val seleccion: Color
+    val seleccion: Color,
+    // Funciones incorporadas (imprimir, abrir_ventana, boton_clic...).
+    val funcion: Color = Color(0xFF00627A)
 )
 
 val LocalColoresEditor = staticCompositionLocalOf {
@@ -133,10 +136,11 @@ fun coloresEditorMoka(oscuro: Boolean): ColoresEditorMoka =
         ColoresEditorMoka(
             palabraClave = Color(0xFFCF8E6D), // naranja palabra clave
             literal = Color(0xFF6AAB73),      // verde literales
-            delimitador = Color(0xFF8C8C8C),
+            delimitador = Color(0xFFA0A6B0),
             error = OSCURO_ERROR,
             advertencia = Color(0xFFBBB529),  // ambar Darcula
-            seleccion = OSCURO_AZUL.copy(alpha = 0.35f)
+            seleccion = OSCURO_AZUL.copy(alpha = 0.35f),
+            funcion = Color(0xFF8FB4D9)       // azul gris suave (llamadas a funciones incorporadas)
         )
     } else {
         ColoresEditorMoka(
@@ -145,7 +149,8 @@ fun coloresEditorMoka(oscuro: Boolean): ColoresEditorMoka =
             delimitador = Color(0xFF6E6E6E),
             error = CLARO_ERROR,
             advertencia = Color(0xFFB8860B),  // ambar oscuro legible en blanco
-            seleccion = CLARO_AZUL.copy(alpha = 0.25f)
+            seleccion = CLARO_AZUL.copy(alpha = 0.25f),
+            funcion = Color(0xFF00627A)       // verde azulado IntelliJ para llamadas
         )
     }
 

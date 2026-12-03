@@ -1,0 +1,35 @@
+// Graficos 3: una pelota que rebota (animacion).
+// Cada vuelta del bucle es un cuadro: se limpia la ventana, se dibuja
+// todo en su nueva posicion y se muestra. Cerra la ventana para terminar.
+constante entero ANCHO = 400;
+constante entero ALTO = 300;
+constante entero RADIO = 20;
+
+abrir_ventana(ANCHO, ALTO, "Pelota");
+fondo_ventana("negro");
+
+entero px = 60;
+entero py = 50;
+entero vx = 4;
+entero vy = 3;
+
+mientras (ventana_abierta()) {
+    px = px + vx;
+    py = py + vy;
+    si (px < RADIO o px > ANCHO - RADIO) {
+        vx = -vx;
+    }
+    si (py < RADIO o py > ALTO - RADIO) {
+        vy = -vy;
+    }
+
+    limpiar_ventana();
+    pincel_color("rojo");
+    rellenar_circulo(px, py, RADIO);
+    pincel_color("blanco");
+    pincel_texto(14);
+    dibujar_texto(8, 8, "x=" + a_cadena(px) + " y=" + a_cadena(py));
+    mostrar_ventana();
+}
+cerrar_ventana();
+imprimir("Fin: cerraste la ventana.");

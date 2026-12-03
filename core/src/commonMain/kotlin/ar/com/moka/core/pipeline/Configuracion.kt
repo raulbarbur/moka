@@ -21,5 +21,7 @@ data class Configuracion(
     // digan de que archivo salieron. Null = mostrar solo linea/columna,
     // como siempre. La CLI pasa el nombre real; la GUI lo deja en null
     // (sus errores de paquetes igual muestran el nombre del paquete).
-    val archivoPrincipal: String? = null
+    val archivoPrincipal: String? = null,
+    // G1: el frente marca aca que el usuario cerro la ventana grafica.
+    val ventana: ar.com.moka.core.ejecucion.EntradaVentana = ar.com.moka.core.ejecucion.EntradaVentana()
 )

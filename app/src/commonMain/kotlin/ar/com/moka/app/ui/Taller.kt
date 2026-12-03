@@ -156,6 +156,8 @@ fun Taller(
                         )
                     }
                 }
+                // Libreria grafica (G1): la ventana que abrio el programa.
+                estado.ventana?.takeIf { it.abierta }?.let { VentanaGrafica(it, controlador.entrada, controlador::cerrarVentana) }
             }
         }
     }

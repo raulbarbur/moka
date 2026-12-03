@@ -1,0 +1,27 @@
+// Graficos 1: la primera ventana. Dibuja formas y las muestra.
+// Convenciones: el origen (0, 0) es la esquina de arriba a la izquierda;
+// x crece hacia la derecha e y hacia abajo. Todo son enteros (pixeles).
+abrir_ventana(400, 300, "Formas");
+fondo_ventana("negro");
+
+pincel_color("azul");
+rellenar_rectangulo(20, 20, 160, 100);
+
+pincel_color("amarillo");
+rellenar_circulo(280, 70, 45);
+
+pincel_color("verde");
+rellenar_triangulo(60, 260, 120, 150, 180, 260);
+
+pincel_color("blanco");
+pincel_grosor(3);
+dibujar_rectangulo(20, 20, 160, 100);
+dibujar_circulo(280, 70, 45);
+dibujar_linea(220, 160, 380, 280);
+
+pincel_rgb(255, 128, 0);
+pincel_texto(20);
+dibujar_texto(215, 140, "Hola Moka");
+
+// Nada se ve hasta que se llama a mostrar_ventana().
+mostrar_ventana();

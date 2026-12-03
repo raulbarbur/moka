@@ -13,6 +13,7 @@
 package ar.com.moka.app.estado
 
 import ar.com.moka.core.ast.Posicion
+import ar.com.moka.core.ejecucion.ComandoGrafico
 import ar.com.moka.core.ejecucion.EventoEjecucion
 import ar.com.moka.core.pipeline.Artefacto
 import ar.com.moka.core.pipeline.EventoPipeline
@@ -41,6 +42,19 @@ data class LineaConsola(
     val color: String? = null
 )
 
+// Ventana grafica del programa: tamano, titulo y el ultimo cuadro
+// mostrado. `cuadros` cuenta los mostrar() para que la UI sepa cuando
+// repintar aunque dos cuadros sean iguales.
+data class VentanaUi(
+    val ancho: Int,
+    val alto: Int,
+    val titulo: String,
+    val fondo: Int = 0xFFFFFF,
+    val comandos: List<ComandoGrafico> = emptyList(),
+    val cuadros: Long = 0,
+    val abierta: Boolean = true
+)
+
 data class EstadoWorkbench(
     val fuente: String = "",
     val fases: Map<Fase, EstadoFaseUi> = Fase.entries.associateWith { EstadoFaseUi() },
@@ -54,7 +68,10 @@ data class EstadoWorkbench(
     // Consola con estilo: color vigente para las proximas Salidas (lo
     // fija color()/restaurar_color()) y titulo pedido con titulo(...).
     val colorConsola: String? = null,
-    val tituloConsola: String? = null
+    val tituloConsola: String? = null,
+    // Libreria grafica (G1): la ventana que abrio el programa, con su
+    // ultimo cuadro. null = el programa no abrio ninguna ventana.
+    val ventana: VentanaUi? = null
 ) {
 
     // Todos los diagnosticos de todas las fases, en orden de fase: es lo
@@ -136,6 +153,11 @@ data class EstadoWorkbench(
         is EventoEjecucion.LimpiarConsola -> copy(salida = emptyList())
         is EventoEjecucion.ColorConsola -> copy(colorConsola = evento.color)
         is EventoEjecucion.TituloConsola -> copy(tituloConsola = evento.titulo)
+        is EventoEjecucion.VentanaAbierta -> copy(ventana = VentanaUi(evento.ancho, evento.alto, evento.titulo))
+        is EventoEjecucion.CuadroVentana -> copy(
+            ventana = ventana?.copy(fondo = evento.fondo, comandos = evento.comandos, cuadros = ventana.cuadros + 1)
+        )
+        is EventoEjecucion.VentanaCerrada -> copy(ventana = ventana?.copy(abierta = false))
         is EventoEjecucion.PidiendoEntrada -> copy(pidiendoEntrada = true)
         is EventoEjecucion.Paso -> copy(pasoActual = evento, pidiendoEntrada = false)
         is EventoEjecucion.ErrorEjecucion ->

@@ -12,6 +12,19 @@ class AutocompletadoTest {
         return Autocompletado.sugerir(texto.removeRange(cursor, cursor + 1), cursor)
     }
 
+    @Test fun sugiereFuncionesGraficasYDeEntrada() {
+        assertTrue("abrir_ventana" in sugerir("abrir_|"))
+        assertTrue("mouse_clic_izquierdo" in sugerir("mouse_c|"))
+        assertTrue("dibujar_boton" in sugerir("dibujar_bo|"))
+        assertTrue(sugerir("tecla_|").containsAll(listOf("tecla_presionada", "tecla_escrita")))
+    }
+
+    @Test fun todasLasFuncionesGraficasEstanEnLasIncorporadas() {
+        for (n in ar.com.moka.core.ejecucion.FuncionesGraficas.firmas.keys) {
+            assertTrue(n in Autocompletado.FUNCIONES_INCORPORADAS, n)
+        }
+    }
+
     @Test fun sugierePalabraClave() {
         val r = sugerir("mien|")
         assertEquals(listOf("mientras"), r)

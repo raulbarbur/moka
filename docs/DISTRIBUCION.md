@@ -10,7 +10,7 @@ PowerShell (`C:\Users\light\AndroidStudioProjects\moka`).
 
 Se usan dos valores distintos, en `app/build.gradle.kts`:
 
-- `versionName = "1.0"` (en `defaultConfig`): la version del APK.
+- `versionName = "1.1"` (en `defaultConfig`): la version del APK.
   `versionCode` sube a 2 con el lote del icono. Android usa ese numero
   para saber cual version es mas reciente y para impedir bajar de
   version, y la documentacion oficial de Android recomienda aumentarlo
@@ -23,11 +23,11 @@ Se usan dos valores distintos, en `app/build.gradle.kts`:
 
 ```kotlin
 packageName = "Moka"
-packageVersion = "1.0.0"
+packageVersion = "1.1.0"
 ```
 
 El MSI exige el formato MAJOR.MINOR.BUILD, por eso la version de
-escritorio es 1.0.0 y no 1.0. `packageName` hace que el ejecutable y el
+escritorio es 1.1.0 y no 1.1. `packageName` hace que el ejecutable y el
 instalador se llamen Moka y no "app" (el nombre del modulo).
 
 ## Iconos

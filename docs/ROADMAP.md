@@ -1,13 +1,15 @@
 # Estado y roadmap de Moka
 
-Moka 1.0 esta cerrada: todo lo planeado para esta version esta
-implementado, probado y empaquetado. Este documento resume el estado
+Moka 1.1 agrega la biblioteca grafica dentro del lenguaje (ventanas,
+dibujo, mouse, teclado y botones; ver docs/GRAFICOS.md). Moka 1.0 esta
+cerrada: todo lo planeado para esa version esta implementado, probado
+y empaquetado. Este documento resume el estado
 al 23/11/2026: lo entregado en la seccion 1, dos notas de uso y
 mantenimiento en la seccion 2, una verificacion opcional en la
 seccion 3 y las ideas para versiones futuras en la seccion 4. Nada
 fuera de la seccion 1 es un bloqueo de la 1.0.
 
-## 1. Implementado (Moka 1.0)
+## 1. Implementado (Moka 1.0 y 1.1)
 
 Todo esto esta implementado y compila. Que parte esta ademas probada
 en equipos reales se indica en cada punto.
@@ -76,9 +78,9 @@ en equipos reales se indica en cada punto.
 
 ## 4. Futuro (fuera de la 1.0, por aprobar cuando llegue el momento)
 
-- **Biblioteca grafica dentro del lenguaje**: crear interfaces desde
-  un programa Moka (pantalla, botones, con una API de polling; existe
-  una opcion mas chica de solo un lienzo de dibujo). Es el item mas
-  grande y quedo explicitamente para una version futura.
+- ~~Biblioteca grafica dentro del lenguaje~~: hecha en la 1.1 (G1 lienzo,
+  G2 mouse, teclado y botones, G3 tutoriales, resaltado y documentacion).
+  Queda para despues: campos de texto y otros widgets, sonido, imagenes,
+  y la ventana de la app como panel junto al editor (hoy es un overlay).
 - Mas lecciones, mas ejemplos, mas funciones incorporadas: se agregan
   cuando haga falta; la estructura ya los admite.

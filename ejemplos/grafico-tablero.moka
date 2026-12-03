@@ -1,0 +1,26 @@
+// Graficos 2: un tablero de ajedrez con bucles anidados.
+// Cada casilla mide 40 x 40; la suma fila + columna decide el color.
+constante entero LADO = 40;
+
+abrir_ventana(8 * LADO + 40, 8 * LADO + 40, "Tablero");
+fondo_ventana("gris");
+
+para (entero f = 0; f < 8; f++) {
+    para (entero c = 0; c < 8; c++) {
+        si ((f + c) % 2 == 0) {
+            pincel_rgb(240, 217, 181);
+        } sino {
+            pincel_rgb(181, 136, 99);
+        }
+        rellenar_rectangulo(20 + c * LADO, 20 + f * LADO, LADO, LADO);
+    }
+}
+
+// Los numeros de fila y de columna, centrados en la casilla.
+pincel_color("blanco");
+pincel_texto(14);
+para (entero i = 0; i < 8; i++) {
+    dibujar_texto(6, 20 + i * LADO + 13, a_cadena(i + 1));
+    dibujar_texto(20 + i * LADO + (LADO - ancho_texto("A")) / 2, 4, a_cadena(i + 1));
+}
+mostrar_ventana();

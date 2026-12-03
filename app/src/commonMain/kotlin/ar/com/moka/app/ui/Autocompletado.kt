@@ -25,7 +25,7 @@ object Autocompletado {
         "imprimir", "imprimir_sin_salto", "leer", "leer_entero", "leer_flotante",
         "longitud", "a_entero", "a_flotante", "a_cadena", "a_booleano",
         "limpiar", "color", "restaurar_color", "pausa", "titulo"
-    )
+    ) + ar.com.moka.core.ejecucion.FuncionesGraficas.firmas.keys
 
     // Palabras reservadas: el lexema entre comillas simples de REGLAS_TOKEN
     // ('si' -> si). Solo las que son palabras (no operadores como '+').

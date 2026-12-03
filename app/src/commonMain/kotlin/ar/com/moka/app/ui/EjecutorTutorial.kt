@@ -21,13 +21,18 @@ object EjecutorTutorial {
         }
         val salida = StringBuilder()
         val errores = mutableListOf<String>()
+        // Un programa con ventana corre hasta que se la cierra: el test hace
+        // de usuario y la cierra despues de unos cuadros.
+        val entradaVentana = ar.com.moka.core.ejecucion.EntradaVentana()
+        var cuadros = 0
         runBlocking {
-            Moka().procesar(fuente, consola).toList().forEach { ev ->
+            Moka(ar.com.moka.core.pipeline.Configuracion(ventana = entradaVentana)).procesar(fuente, consola).collect { ev ->
                 when (ev) {
                     is EventoPipeline.FaseCompletada ->
                         ev.diagnosticos.filter { it.severidad == Severidad.ERROR }
                             .forEach { errores.add("${it.pos.linea}:${it.pos.columna} ${it.mensaje}") }
                     is EventoPipeline.DeEjecucion -> when (val e = ev.evento) {
+                        is EventoEjecucion.CuadroVentana -> if (++cuadros >= 3) entradaVentana.cerrada = true
                         is EventoEjecucion.Salida -> salida.append(e.texto)
                         is EventoEjecucion.ErrorEjecucion -> errores.add("ejecucion: ${e.diagnostico.mensaje}")
                         else -> {}

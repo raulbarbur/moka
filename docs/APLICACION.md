@@ -42,8 +42,8 @@ vertical) la pantalla se reparte en pestañas.
 ## Menus
 
 - **Archivo**: nuevo, abrir (.moka y .txt), guardar, ejemplos (hola,
-  bucles, funciones, arreglos, segun, clases, entrada, fizzbuzz, consola y
-  buscaminas) y salir. Si hay cambios sin guardar, avisa antes de reemplazarlos.
+  bucles, funciones, arreglos, segun, clases, entrada, fizzbuzz, consola,
+  buscaminas y los graficos: formas, tablero, pelota, buscaminas y mouse) y salir. Si hay cambios sin guardar, avisa antes de reemplazarlos.
 - **Editar**: deshacer, rehacer, buscar y reemplazar.
 - **Ver**: modo simple (solo editor y consola) o completo, tema claro u
   oscuro.
@@ -51,8 +51,21 @@ vertical) la pantalla se reparte en pestañas.
   programa con `usar util;` carga util.moka de esa carpeta sin tocar la
   CLI. La carpeta queda guardada entre sesiones; "Olvidar carpeta" la
   quita.
-- **Ayuda**: tutoriales (11 lecciones con ejemplos cargables en el
+- **Ayuda**: tutoriales (14 lecciones con ejemplos cargables en el
   editor, ejercicios y soluciones) y acerca de.
+
+## Ventana grafica (1.1)
+
+Un programa que llama a `abrir_ventana(...)` abre una ventana encima del
+taller (en el playground web, la pestana Ventana). Con el mouse o el
+dedo se juega: clic izquierdo = tocar; clic derecho = boton derecho o,
+en el telefono, mantener apretado. Las flechas y letras llegan al
+programa. Cerrar la ventana hace falso a `ventana_abierta()`. La CLI no
+dibuja ventanas: avisa y sigue. Referencia: docs/GRAFICOS.md.
+
+En el editor, los nombres de las funciones incorporadas (imprimir,
+abrir_ventana, boton_clic...) tienen su propio color y el autocompletado
+las sugiere.
 
 ## Paneles y zoom
 
@@ -70,8 +83,8 @@ cambia ahi y se recompila (lote 4C).
 
 ## Tutoriales
 
-Menu Ayuda > Tutoriales: 11 lecciones, de "Hola, Moka" a un proyecto
-FizzBuzz. Cada una tiene texto corto, un ejemplo con su salida, y un
+Menu Ayuda > Tutoriales: 14 lecciones, de "Hola, Moka" a un proyecto
+FizzBuzz, y despues ventanas, mouse y teclado, y un tablero con clics. Cada una tiene texto corto, un ejemplo con su salida, y un
 ejercicio con solucion. El boton "Cargar en el editor" trae el ejemplo
 (o la solucion) al editor para correrlo con Ejecutar. Un test corre el
 ejemplo de cada leccion con el interprete real: ningun ejemplo se

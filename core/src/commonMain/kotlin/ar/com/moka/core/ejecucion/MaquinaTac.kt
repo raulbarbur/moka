@@ -66,7 +66,8 @@ import kotlinx.coroutines.yield
 data class ConfigEjecucion(
     val profundidadMaxima: Int = 1000,
     val limiteCuadruplas: Long? = null,
-    val pasoAPaso: Boolean = false
+    val pasoAPaso: Boolean = false,
+    val ventana: EntradaVentana = EntradaVentana()
 )
 
 class MaquinaTac(
@@ -485,9 +486,141 @@ class MaquinaTac(
 
     private fun esBuiltin(nombre: String): Boolean = nombre in BUILTINS
 
+    // ---- libreria grafica (G1) ----
+    private var ventanaAbierta = false
+    private var fondoVentana = 0xFFFFFF
+    private var pincelVentana = 0x000000
+    private var grosorVentana = 1
+    private var tamanoTexto = 16
+    private val cuadro = mutableListOf<ComandoGrafico>()
+    private class Boton(val x: Int, val y: Int, val ancho: Int, val alto: Int)
+    private val botones = mutableMapOf<String, Boton>()
+    private var ultimoClicX = 0
+    private var ultimoClicY = 0
+
+    // Saca el primer clic pendiente del boton pedido (izquierdo o derecho).
+    private fun tomarClic(derecho: Boolean, dentro: Boton? = null): Boolean {
+        val e = configuracion.ventana
+        val it = e.clics.iterator()
+        while (it.hasNext()) {
+            val k = it.next()
+            if (k.derecho != derecho) continue
+            if (dentro != null && (k.x < dentro.x || k.x >= dentro.x + dentro.ancho || k.y < dentro.y || k.y >= dentro.y + dentro.alto)) continue
+            it.remove()
+            ultimoClicX = k.x; ultimoClicY = k.y
+            return true
+        }
+        return false
+    }
+
+    private fun exigirVentana(nombre: String, c: Cuadrupla) {
+        if (!ventanaAbierta) {
+            throw ErrorMoka("EJE-011", "'$nombre' necesita una ventana abierta: llama antes a abrir_ventana(ancho, alto, \"titulo\").", c.origen)
+        }
+    }
+
+    private fun agregarComando(cmd: ComandoGrafico, c: Cuadrupla) {
+        if (cuadro.size >= MAX_COMANDOS) {
+            throw ErrorMoka("EJE-012", "El cuadro tiene mas de $MAX_COMANDOS figuras sin mostrar: en una animacion llama a limpiar_ventana() al empezar cada cuadro.", c.origen)
+        }
+        cuadro.add(cmd)
+    }
+
+    private suspend fun FlowCollector<EventoEjecucion>.ejecutarGrafico(
+        nombre: String, args: List<Valor>, c: Cuadrupla
+    ): Valor? {
+        fun n(i: Int): Int = enteroDe(args.getOrElse(i) { Valor.VNulo })
+        fun s(i: Int): String = cadenaDe(args.getOrElse(i) { Valor.VNulo })
+        fun colorNombrado(i: Int): Int {
+            val pedido = s(i)
+            return ColoresGrafico.rgb(pedido) ?: throw ErrorMoka(
+                "EJE-009", "Color desconocido: '$pedido'. Los colores son: ${ColoresGrafico.lista}.", c.origen
+            )
+        }
+        when (nombre) {
+            "abrir_ventana" -> {
+                val an = n(0); val al = n(1)
+                if (an !in 50..2000 || al !in 50..2000) {
+                    throw ErrorMoka("EJE-013", "abrir_ventana espera ancho y alto entre 50 y 2000, pero recibio $an x $al.", c.origen)
+                }
+                ventanaAbierta = true
+                fondoVentana = 0xFFFFFF; pincelVentana = 0x000000; grosorVentana = 1; tamanoTexto = 16
+                cuadro.clear()
+                botones.clear()
+                configuracion.ventana.reiniciarEntrada()
+                configuracion.ventana.cerrada = false
+                emit(EventoEjecucion.VentanaAbierta(an, al, s(2)))
+            }
+            "cerrar_ventana" -> {
+                if (ventanaAbierta) emit(EventoEjecucion.VentanaCerrada)
+                ventanaAbierta = false
+                cuadro.clear()
+            }
+            "ventana_abierta" -> return Valor.VBooleano(ventanaAbierta && !configuracion.ventana.cerrada)
+            "fondo_ventana" -> fondoVentana = colorNombrado(0)
+            "pincel_color" -> pincelVentana = colorNombrado(0)
+            "pincel_rgb" -> {
+                val r = n(0); val g = n(1); val b = n(2)
+                if (r !in 0..255 || g !in 0..255 || b !in 0..255) {
+                    throw ErrorMoka("EJE-014", "pincel_rgb espera rojo, verde y azul entre 0 y 255, pero recibio $r, $g, $b.", c.origen)
+                }
+                pincelVentana = (r shl 16) or (g shl 8) or b
+            }
+            "pincel_grosor" -> grosorVentana = maxOf(1, n(0))
+            "pincel_texto" -> tamanoTexto = n(0).coerceIn(4, 200)
+            "mouse_x" -> return Valor.VEntero(configuracion.ventana.mouseX)
+            "mouse_y" -> return Valor.VEntero(configuracion.ventana.mouseY)
+            "mouse_clic_izquierdo" -> return Valor.VBooleano(tomarClic(false))
+            "mouse_clic_derecho" -> return Valor.VBooleano(tomarClic(true))
+            "ultimo_clic_x" -> return Valor.VEntero(ultimoClicX)
+            "ultimo_clic_y" -> return Valor.VEntero(ultimoClicY)
+            "tecla_presionada" -> return Valor.VBooleano(s(0).trim().lowercase() in configuracion.ventana.teclas)
+            "tecla_escrita" -> {
+                val e = configuracion.ventana.escritas
+                val t = e.toString(); e.clear()
+                return Valor.VCadena(t)
+            }
+            "boton_clic" -> {
+                val b = botones[s(0)] ?: return Valor.VBooleano(false)
+                return Valor.VBooleano(tomarClic(false, b))
+            }
+            "ancho_texto" -> return Valor.VEntero((s(0).length * tamanoTexto * 6 + 5) / 10)
+            else -> {
+                exigirVentana(nombre, c)
+                when (nombre) {
+                    "limpiar_ventana" -> { cuadro.clear(); botones.clear() }
+                    "dibujar_boton" -> {
+                        val b = Boton(n(1), n(2), n(3), n(4))
+                        botones[s(0)] = b
+                        val e = configuracion.ventana
+                        val encima = e.mouseX >= b.x && e.mouseX < b.x + b.ancho && e.mouseY >= b.y && e.mouseY < b.y + b.alto
+                        agregarComando(ComandoGrafico.Rectangulo(b.x, b.y, b.ancho, b.alto, if (encima) 0x5A5F61 else 0x45494A, 1, true), c)
+                        agregarComando(ComandoGrafico.Rectangulo(b.x, b.y, b.ancho, b.alto, 0x6E7375, 1, false), c)
+                        val tw = (s(5).length * tamanoTexto * 6 + 5) / 10
+                        agregarComando(ComandoGrafico.Texto(b.x + (b.ancho - tw) / 2, b.y + (b.alto - tamanoTexto) / 2, s(5), 0xDDDDDD, tamanoTexto), c)
+                    }
+                    "dibujar_linea" -> agregarComando(ComandoGrafico.Linea(n(0), n(1), n(2), n(3), pincelVentana, grosorVentana), c)
+                    "dibujar_rectangulo" -> agregarComando(ComandoGrafico.Rectangulo(n(0), n(1), n(2), n(3), pincelVentana, grosorVentana, false), c)
+                    "rellenar_rectangulo" -> agregarComando(ComandoGrafico.Rectangulo(n(0), n(1), n(2), n(3), pincelVentana, grosorVentana, true), c)
+                    "dibujar_circulo" -> agregarComando(ComandoGrafico.Circulo(n(0), n(1), n(2), pincelVentana, grosorVentana, false), c)
+                    "rellenar_circulo" -> agregarComando(ComandoGrafico.Circulo(n(0), n(1), n(2), pincelVentana, grosorVentana, true), c)
+                    "rellenar_triangulo" -> agregarComando(ComandoGrafico.Triangulo(n(0), n(1), n(2), n(3), n(4), n(5), pincelVentana), c)
+                    "dibujar_texto" -> agregarComando(ComandoGrafico.Texto(n(0), n(1), s(2), pincelVentana, tamanoTexto), c)
+                    "mostrar_ventana" -> {
+                        emit(EventoEjecucion.CuadroVentana(fondoVentana, cuadro.toList()))
+                        // Cede la corrutina ~un cuadro: la UI respira y Detener funciona.
+                        delay(16)
+                    }
+                }
+            }
+        }
+        return null
+    }
+
     private suspend fun FlowCollector<EventoEjecucion>.ejecutarBuiltin(
         nombre: String, args: List<Valor>, c: Cuadrupla
     ): Valor? {
+        if (FuncionesGraficas.esGrafica(nombre)) return ejecutarGrafico(nombre, args, c)
         when (nombre) {
             "imprimir" -> emit(EventoEjecucion.Salida(aCadenaDe(args.getOrElse(0) { Valor.VNulo }, c.origen) + "\n"))
             "imprimir_sin_salto" -> emit(EventoEjecucion.Salida(aCadenaDe(args.getOrElse(0) { Valor.VNulo }, c.origen)))
@@ -664,13 +797,14 @@ class MaquinaTac(
     private class ErrorMoka(val codigo: String, val mensaje: String, val pos: Posicion?) : RuntimeException()
 
     companion object {
+        private const val MAX_COMANDOS = 20000
         private val BUILTINS = setOf(
             "imprimir", "imprimir_sin_salto",
             "leer", "leer_entero", "leer_flotante",
             "longitud",
             "a_entero", "a_flotante", "a_cadena", "a_booleano",
             "limpiar", "color", "restaurar_color", "pausa", "titulo"
-        )
+        ) + FuncionesGraficas.firmas.keys
     }
 }
 

@@ -32,7 +32,8 @@ class ArchivosMokaTest {
         assertEquals(
             listOf(
                 "hola.moka", "bucles.moka", "funciones.moka", "arreglos.moka",
-                "segun.moka", "clases.moka", "entrada.moka", "fizzbuzz.moka", "consola.moka", "buscaminas.moka"
+                "segun.moka", "clases.moka", "entrada.moka", "fizzbuzz.moka", "consola.moka", "buscaminas.moka",
+                "grafico-formas.moka", "grafico-tablero.moka", "grafico-pelota.moka", "grafico-buscaminas.moka", "grafico-mouse.moka"
             ),
             EjemplosMoka.todos.map { it.nombre }
         )

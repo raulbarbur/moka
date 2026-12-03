@@ -111,7 +111,7 @@ fun EditorTaller(
     val colorSeleccion = coloresEditor.seleccion
     // Se recalcula solo cuando cambia alguna de sus entradas.
     val transformacion = remember(fuente, tokens, diagnosticos, seleccion, coloresSintaxis) {
-        PintadoEditor(fuente, tokens.orEmpty(), diagnosticos, seleccion, coloresSintaxis, colorError, coloresEditor.advertencia, colorSeleccion)
+        PintadoEditor(fuente, tokens.orEmpty(), diagnosticos, seleccion, coloresSintaxis, colorError, coloresEditor.advertencia, colorSeleccion, coloresEditor.funcion)
     }
 
     // ---- Buscar / reemplazar (v1: literal, distingue mayusculas) ----
@@ -347,7 +347,8 @@ private class PintadoEditor(
     private val coloresSintaxis: Map<CategoriaToken, Color>,
     private val colorError: Color,
     private val colorAdvertencia: Color,
-    private val colorSeleccion: Color
+    private val colorSeleccion: Color,
+    private val colorFuncion: Color = Color.Unspecified
 ) : VisualTransformation {
 
     override fun filter(text: AnnotatedString): TransformedText {
@@ -358,9 +359,13 @@ private class PintadoEditor(
         val constructor = AnnotatedString.Builder(text)
 
         // 1. sintaxis: solo las categorias con color propio (operadores e
-        //    identificadores quedan con el color normal del texto).
+        //    identificadores quedan con el color normal del texto, salvo los
+        //    nombres de funciones incorporadas).
         for (token in tokens) {
-            val color = coloresSintaxis[token.categoria] ?: continue
+            // Funciones incorporadas (las mismas que sugiere el autocompletado).
+            val color = if (token.categoria == CategoriaToken.IDENTIFICADOR && colorFuncion != Color.Unspecified &&
+                token.lexema in Autocompletado.FUNCIONES_INCORPORADAS) colorFuncion
+            else coloresSintaxis[token.categoria] ?: continue
             val rango = rangoDe(inicios, fuente.length, token.pos) ?: continue
             constructor.addStyle(SpanStyle(color = color), rango.first, rango.second)
         }
