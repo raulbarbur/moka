@@ -140,7 +140,7 @@ private fun limpiarConsola() {
 
 // ------------------------------------------------------------------ pestañas
 private fun mostrarTab(nombre: String) {
-    document.querySelectorAll("nav#tabs button").asList().forEach { n ->
+    document.querySelectorAll("nav#tabs button[data-tab]").asList().forEach { n ->
         val b = n as HTMLElement
         b.classList.toggle("activa", b.asDynamic().dataset.tab == nombre)
     }
@@ -442,7 +442,7 @@ fun main() {
         selEjemplos.value = ""
     })
 
-    document.querySelectorAll("nav#tabs button").asList().forEach { n ->
+    document.querySelectorAll("nav#tabs button[data-tab]").asList().forEach { n ->
         val b = n as HTMLElement
         b.addEventListener("click", { _ -> mostrarTab(b.asDynamic().dataset.tab as String) })
     }
@@ -482,6 +482,7 @@ fun main() {
         }
     })
 
+    DivisorWeb.iniciar()
     aplicarTamano()
     editor.value = fuenteInicial()
     alCambiar()

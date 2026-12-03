@@ -84,8 +84,9 @@ internal object VentanaWeb {
         val dpr = window.devicePixelRatio.coerceAtLeast(1.0)
         canvas.width = (an * dpr).toInt()
         canvas.height = (al * dpr).toInt()
-        canvas.style.width = "${an}px"
         canvas.style.display = "block"
+        DivisorWeb.darEspacio()
+        ajustar()
         canvas.focus()
         vacio.style.display = "none"
         tituloEl.textContent = "$titulo (${an} x ${al})"
@@ -94,7 +95,62 @@ internal object VentanaWeb {
         ctx.fillRect(0.0, 0.0, an.toDouble(), al.toDouble())
     }
 
+    // Achica el lienzo (proporcional) para que entre entero en el panel, ancho y alto.
+    // Los clics siguen bien porque pos() usa el rectangulo real del lienzo.
+    fun ajustar() {
+        if (ancho == 0) return
+        val caja = document.getElementById("c-ventana") as HTMLElement
+        val dispW = caja.clientWidth - 18.0
+        val dispH = caja.clientHeight - 18.0
+        val completa = (document.getElementById("p-ventana") as HTMLElement).classList.contains("pc")
+        var k = if (completa) 100.0 else 1.0
+        if (dispW > 40) k = minOf(k, dispW / ancho)
+        if (dispH > 40) k = minOf(k, dispH / alto)
+        k = k.coerceAtLeast(0.2)
+        canvas.style.width = "${(ancho * k).toInt()}px"
+        canvas.style.height = "${(alto * k).toInt()}px"
+    }
+
+    fun vigilar() {
+        val caja = document.getElementById("c-ventana") as HTMLElement
+        val ctor = window.asDynamic().ResizeObserver
+        if (ctor != undefined) {
+            val cb: () -> Unit = { ajustar() }
+            val o = js("new (window.ResizeObserver)(function() { cb(); })")
+            o.observe(caja)
+        }
+        window.addEventListener("resize", { _ -> ajustar() })
+    }
+
+    // Pantalla completa: usa la API del navegador si existe y, si no (p. ej. iPhone),
+    // un panel que cubre toda la pantalla. El boton de la barra sale en ambos casos.
+    fun pantallaCompleta() {
+        val p = document.getElementById("p-ventana") as HTMLElement
+        val btn = document.getElementById("pantalla-completa") as HTMLElement
+        val activar = !p.classList.contains("pc")
+        p.classList.toggle("pc", activar)
+        btn.textContent = if (activar) "Salir de pantalla completa" else "Pantalla completa"
+        val d = document.asDynamic()
+        try {
+            if (activar) {
+                if (p.asDynamic().requestFullscreen != undefined) p.asDynamic().requestFullscreen()
+            } else if (d.fullscreenElement != null && d.exitFullscreen != undefined) d.exitFullscreen()
+        } catch (e: dynamic) { }
+        window.setTimeout({ ajustar() }, 60)
+    }
+
+    fun conectarPantallaCompleta() {
+        document.getElementById("pantalla-completa")?.addEventListener("click", { _ -> pantallaCompleta() })
+        document.addEventListener("fullscreenchange", { _ ->
+            val p = document.getElementById("p-ventana") as HTMLElement
+            if (document.asDynamic().fullscreenElement == null && p.classList.contains("pc")) pantallaCompleta()
+            else window.setTimeout({ ajustar() }, 60)
+        })
+    }
+
     fun cerrar() {
+        val pv = document.getElementById("p-ventana") as HTMLElement
+        if (pv.classList.contains("pc")) pantallaCompleta()
         canvas.style.display = "none"
         vacio.style.display = "block"
         tituloEl.textContent = ""

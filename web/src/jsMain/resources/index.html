@@ -34,8 +34,21 @@
   @media (min-width: 900px) { main { flex-direction: row; } }
   section { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
   #izquierda { flex: 1 1 50%; }
-  #derecha { flex: 1 1 50%; border-top: 1px solid var(--borde); }
-  @media (min-width: 900px) { #derecha { border-top: 0; border-left: 1px solid var(--borde); } }
+  #derecha { flex: 1 1 50%; min-height: 90px; border-top: 0; }
+  main.max #izquierda, main.max #divisor { display: none; }
+  main.max #derecha { flex: 1 1 100%; }
+  /* Divisor arrastrable (dedo o mouse) entre el editor y los paneles. */
+  #divisor { flex: 0 0 18px; background: var(--barra); border-top: 1px solid var(--borde);
+    border-bottom: 1px solid var(--borde); cursor: row-resize; touch-action: none;
+    display: flex; align-items: center; justify-content: center; user-select: none; }
+  #divisor::before { content: ""; width: 44px; height: 4px; border-radius: 2px; background: var(--boton-borde); }
+  #divisor:hover::before, #divisor.arrastrando::before { background: var(--acento); }
+  @media (min-width: 900px) {
+    #divisor { flex-basis: 10px; cursor: col-resize; border: 0; border-left: 1px solid var(--borde); border-right: 1px solid var(--borde); }
+    #divisor::before { width: 4px; height: 44px; }
+  }
+  #maximizar { margin-left: auto; border: 0; border-radius: 0; background: transparent; color: var(--texto-suave); padding: 9px 14px; flex: 0 0 auto; }
+  #maximizar.activa { color: #fff; }
   .mono { font-family: "DejaVu Sans Mono", "Cascadia Mono", Consolas, Menlo, monospace;
     font-size: var(--fs); line-height: 1.45; }
   #editorCaja { flex: 1; min-height: 0; display: flex; }
@@ -62,7 +75,7 @@
   #problemas .pista { color: var(--texto); opacity: .8; cursor: default; }
 
   #c-ventana { overflow: auto; padding: 8px; }
-  #lienzo { max-width: 100%; height: auto; border: 1px solid var(--borde); touch-action: none; }
+  #lienzo { margin: 0 auto; border: 1px solid var(--borde); touch-action: none; }
   .vacia { opacity: .6; margin: 4px; }
   nav#tabs { display: flex; background: var(--barra); border-bottom: 1px solid var(--borde); overflow-x: auto; }
   nav#tabs button { border: 0; border-radius: 0; background: transparent; color: var(--texto-suave); padding: 9px 14px;
@@ -70,6 +83,7 @@
   nav#tabs button:hover:not(.activa) { background: var(--boton); color: var(--texto); }
   nav#tabs button.activa { border-bottom-color: var(--acento); color: #fff; }
   .panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #p-ventana.pc { position: fixed; inset: 0; z-index: 100; background: var(--consola); }
   .oculto { display: none !important; }
   .barra-panel { display: flex; gap: 6px; align-items: center; padding: 4px 8px; background: var(--panel);
     border-bottom: 1px solid var(--borde); font-size: 13px; flex-wrap: wrap; }
@@ -136,6 +150,7 @@
     </div>
     <div id="problemas" class="mono"></div>
   </section>
+  <div id="divisor" role="separator" title="Arrastrá para cambiar el tamaño"></div>
   <section id="derecha">
     <nav id="tabs">
       <button data-tab="consola" class="activa">Consola</button>
@@ -143,6 +158,7 @@
       <button data-tab="tokens">Tokens</button>
       <button data-tab="arbol">Árbol</button>
       <button data-tab="tac">TAC</button>
+      <button id="maximizar" title="Agrandar o achicar los paneles">⤢ Agrandar</button>
     </nav>
     <div id="p-consola" class="panel">
       <div class="barra-panel"><button id="limpiar">Limpiar consola</button></div>
@@ -153,7 +169,7 @@
       </div>
     </div>
     <div id="p-ventana" class="panel oculto">
-      <div class="barra-panel"><button id="cerrar-ventana">Cerrar ventana</button><span id="info-ventana" class="info"></span></div>
+      <div class="barra-panel"><button id="pantalla-completa">Pantalla completa</button><button id="cerrar-ventana">Cerrar ventana</button><span id="info-ventana" class="info"></span></div>
       <div id="c-ventana" class="contenido">
         <p id="ventana-vacia" class="vacia">Sin ventana. El programa la abre con abrir_ventana(ancho, alto, "titulo").</p>
         <canvas id="lienzo" style="display:none"></canvas>

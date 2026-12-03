@@ -55,7 +55,10 @@ import ar.com.moka.core.ejecucion.ComandoGrafico
 import ar.com.moka.core.ejecucion.EntradaVentana
 import androidx.compose.foundation.focusable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
@@ -74,6 +77,8 @@ private fun colorDe(rgb: Int): Color = Color(0xFF000000.toInt() or (rgb and 0xFF
 @Composable
 fun VentanaGrafica(ventana: VentanaUi, entrada: EntradaVentana, alCerrar: () -> Unit) {
     val foco = remember { FocusRequester() }
+    // Pantalla completa: la ventana ocupa todo el espacio y se agranda (ademas de achicarse) para llenarlo.
+    var completa by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { runCatching { foco.requestFocus() } }
     Box(
         Modifier.fillMaxSize()
@@ -85,12 +90,12 @@ fun VentanaGrafica(ventana: VentanaUi, entrada: EntradaVentana, alCerrar: () -> 
             .pointerInput(Unit) { detectTapGestures { } },
         contentAlignment = Alignment.Center
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(if (completa) 0.dp else 16.dp), contentAlignment = Alignment.Center) {
             val densidad = LocalDensity.current
             // Espacio para la barra de titulo (unos 48.dp).
             val libreAncho = maxWidth
             val libreAlto = maxHeight - 56.dp
-            val escala = minOf(1f, libreAncho.value / ventana.ancho, libreAlto.value / ventana.alto).coerceAtLeast(0.05f)
+            val escala = minOf(if (completa) 100f else 1f, libreAncho.value / ventana.ancho, libreAlto.value / ventana.alto).coerceAtLeast(0.05f)
             val ancho = (ventana.ancho * escala).dp
             val alto = (ventana.alto * escala).dp
             Surface(
@@ -111,6 +116,7 @@ fun VentanaGrafica(ventana: VentanaUi, entrada: EntradaVentana, alCerrar: () -> 
                             maxLines = 1,
                             modifier = Modifier.weight(1f)
                         )
+                        TextButton(onClick = { completa = !completa }) { Text(if (completa) "Salir de pantalla completa" else "Pantalla completa") }
                         TextButton(onClick = alCerrar) { Text("Cerrar") }
                     }
                     Lienzo(ventana, escala * densidad.density, entrada, Modifier.size(ancho, alto))
