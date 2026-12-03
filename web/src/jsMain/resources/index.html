@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moka</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#25272b">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Moka">
 <style>
   :root {
     --fs: 14px;
@@ -203,6 +210,12 @@
     s.onerror = function () { if (lista.length > 1) cargar(lista.slice(1)); };
     document.body.appendChild(s);
   })(["web.js", "moka-web.js"]);
+  // Permite instalar el playground como app (PWA) y abrirlo sin conexion.
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
 </script>
 </body>
 </html>
